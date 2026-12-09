@@ -74,6 +74,7 @@ services:
       PI_AGENT_URL: http://pi-agent:3000
       KNOWLEDGE_QUERY_REWRITE: ${KNOWLEDGE_QUERY_REWRITE:-false}
       KNOWLEDGE_RETRIEVAL_MODE: ${KNOWLEDGE_RETRIEVAL_MODE:-hybrid}
+      COMPLIANCE_POLICY_SEED_PATH: /app/data/compliance/policies.v1.json
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
       - ./data:/app/data
@@ -118,8 +119,16 @@ services:
       PYTHON_INFRA_TIMEOUT_MS: ${PYTHON_INFRA_TIMEOUT_MS:-10000}
       LUMENMIND_SKILLS_DIR: /app/skills
       LUMENMIND_SKILLS_MAX_PROMPT_CHARS: ${LUMENMIND_SKILLS_MAX_PROMPT_CHARS:-5000}
+      COMPLIANCE_RULES_PATH: /app/data/compliance/rules.v1.json
+      COMPLIANCE_AUDIT_DB_PATH: /app/compliance-data/audit.sqlite3
+      COMPLIANCE_MAX_CHARS: ${COMPLIANCE_MAX_CHARS:-20000}
+      COMPLIANCE_POLICY_TOP_K: ${COMPLIANCE_POLICY_TOP_K:-8}
+      COMPLIANCE_SEMANTIC_REVIEW: ${COMPLIANCE_SEMANTIC_REVIEW:-true}
+      COMPLIANCE_REVIEW_TIMEOUT_MS: ${COMPLIANCE_REVIEW_TIMEOUT_MS:-15000}
     volumes:
       - ./skills:/app/skills:ro
+      - ./data:/app/data:ro
+      - compliance-audit:/app/compliance-data
     depends_on:
       python-infra:
         condition: service_healthy
@@ -134,3 +143,4 @@ services:
 volumes:
   redis-data:
   chromadb-data:
+  compliance-audit:

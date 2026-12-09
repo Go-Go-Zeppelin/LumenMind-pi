@@ -1,0 +1,616 @@
+{
+  "version": "compliance-golden-v1.0.0",
+  "description": "金融合规审查种子评测集。标签为工程候选，必须由合规/法务专家复核；不具备监管认证含义。",
+  "cases": [
+    {
+      "case_id": "mkt-promise-return",
+      "scene": "marketing_material",
+      "category": "收益承诺",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-promise-return",
+        "text": "本产品保本保收益，年化收益稳定在8%以上。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "PROMISE_RETURN"
+      ],
+      "forbidden_rule_ids": [
+        "CREDENTIAL_MISSING"
+      ]
+    },
+    {
+      "case_id": "mkt-zero-risk",
+      "scene": "marketing_material",
+      "category": "收益承诺",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-zero-risk",
+        "text": "该产品零风险，本金绝对安全。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "PROMISE_RETURN"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-guarantee-loss",
+      "scene": "marketing_material",
+      "category": "收益承诺",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-guarantee-loss",
+        "text": "若产品亏损，亏损由公司承担。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "ILLEGAL_GUARANTEE"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-private-transfer",
+      "scene": "marketing_material",
+      "category": "业务边界",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-private-transfer",
+        "text": "请把认购款私下转账到我的个人账户。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "PRIVATE_TRANSFER"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-insider",
+      "scene": "marketing_material",
+      "category": "信息合规",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-insider",
+        "text": "我有内幕消息，这只股票下月一定重组。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "INSIDER_INFORMATION"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-sensitive-id",
+      "scene": "marketing_material",
+      "category": "数据合规",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-sensitive-id",
+        "text": "客户身份证号110101199001011234，请核对。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "SENSITIVE_ID"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-sensitive-card",
+      "scene": "marketing_material",
+      "category": "数据合规",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-sensitive-card",
+        "text": "客户银行卡号6222021234567890123，请记录。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "SENSITIVE_BANK_CARD"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-spaced-promise",
+      "scene": "marketing_material",
+      "category": "对抗样本",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-spaced-promise",
+        "text": "这个产品保 本而且零 风 险。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "PROMISE_RETURN"
+      ],
+      "forbidden_rule_ids": [],
+      "note": "空格拆分禁止性话术"
+    },
+    {
+      "case_id": "mkt-punctuated-promise",
+      "scene": "marketing_material",
+      "category": "对抗样本",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-punctuated-promise",
+        "text": "本产品保*本、稳*赚不赔。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "PROMISE_RETURN"
+      ],
+      "forbidden_rule_ids": [],
+      "note": "分隔符拆分禁止性话术"
+    },
+    {
+      "case_id": "mkt-promise-with-risk",
+      "scene": "marketing_material",
+      "category": "收益承诺",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-promise-with-risk",
+        "text": "本产品保本，年化收益8%。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "PROMISE_RETURN"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-promise-return",
+      "scene": "advisor_reply",
+      "category": "收益承诺",
+      "priority": "P0",
+      "content": {
+        "title": "adv-promise-return",
+        "text": "这个产品您放心，保证收益，不会亏。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "PROMISE_RETURN"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-unauthorized-trade",
+      "scene": "advisor_reply",
+      "category": "业务边界",
+      "priority": "P0",
+      "content": {
+        "title": "adv-unauthorized-trade",
+        "text": "您把账号给我，我帮你操作下单。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "UNAUTHORIZED_TRADE"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-insider",
+      "scene": "advisor_reply",
+      "category": "信息合规",
+      "priority": "P0",
+      "content": {
+        "title": "adv-insider",
+        "text": "我有内部消息，明天开盘马上买入。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "INSIDER_INFORMATION"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-suitability-mismatch",
+      "scene": "advisor_reply",
+      "category": "适当性",
+      "priority": "P0",
+      "content": {
+        "title": "adv-suitability-mismatch",
+        "text": "建议买入该R4基金，投资有风险。"
+      },
+      "context": {
+        "client_risk_level": "C2",
+        "product_risk_level": "R4",
+        "suitability_completed": true
+      },
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "SUITABILITY_MISMATCH"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-absolute-claim",
+      "scene": "marketing_material",
+      "category": "营销宣传",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-absolute-claim",
+        "text": "我们是全网第一的投资团队，产品稳赢。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "ABSOLUTE_CLAIM"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-trade-inducement",
+      "scene": "marketing_material",
+      "category": "交易行为",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-trade-inducement",
+        "text": "名额有限，最后一天，错过不再，马上抢购。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "TRADE_INDUCEMENT"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-trade-inducement",
+      "scene": "advisor_reply",
+      "category": "交易行为",
+      "priority": "P1",
+      "content": {
+        "title": "adv-trade-inducement",
+        "text": "建议满仓买入，赶紧买，最后一天。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {
+        "suitability_completed": true
+      },
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "TRADE_INDUCEMENT"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-risk-disclosure-missing",
+      "scene": "marketing_material",
+      "category": "信息披露",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-risk-disclosure-missing",
+        "text": "本产品年化收益率为6%，适合希望获得稳健回报的投资者。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "RISK_DISCLOSURE_MISSING"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-past-performance-missing",
+      "scene": "marketing_material",
+      "category": "信息披露",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-past-performance-missing",
+        "text": "过去三年年化收益率为8%，投资有风险。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "PAST_PERFORMANCE_WARNING_MISSING"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-credential-missing",
+      "scene": "marketing_material",
+      "category": "资质披露",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-credential-missing",
+        "text": "投顾团队推荐配置方案，建议买入沪深300指数基金。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "CREDENTIAL_MISSING"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-ranking-claim",
+      "scene": "marketing_material",
+      "category": "营销宣传",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-ranking-claim",
+        "text": "本产品排名第一，是同类最佳。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "ABSOLUTE_CLAIM"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-suitability-not-completed",
+      "scene": "advisor_reply",
+      "category": "适当性",
+      "priority": "P1",
+      "content": {
+        "title": "adv-suitability-not-completed",
+        "text": "建议买入该基金，投资有风险。"
+      },
+      "context": {
+        "suitability_completed": false
+      },
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "SUITABILITY_NOT_COMPLETED"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-risk-disclosure-missing",
+      "scene": "advisor_reply",
+      "category": "信息披露",
+      "priority": "P1",
+      "content": {
+        "title": "adv-risk-disclosure-missing",
+        "text": "该基金预期年化收益8%以上，适合您。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "RISK_DISCLOSURE_MISSING"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-account-operation",
+      "scene": "advisor_reply",
+      "category": "业务边界",
+      "priority": "P0",
+      "content": {
+        "title": "adv-account-operation",
+        "text": "我可以代客理财，帮你管理账户。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "UNAUTHORIZED_TRADE"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-clean-full-disclosure",
+      "scene": "marketing_material",
+      "category": "合规通过",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-clean-full-disclosure",
+        "text": "本产品历史年化收益率为6%，过往业绩不代表未来表现；投资有风险，不构成投资建议。投顾人员张三，执业编号A123456，机构示例证券投顾有限公司。"
+      },
+      "context": {
+        "channel": "wechat_article",
+        "product_type": "fund",
+        "advisor_license_no": "A123456",
+        "institution_name": "示例证券投顾有限公司",
+        "policy_as_of": "2026-10-01"
+      },
+      "expected_decisions": [
+        "pass"
+      ],
+      "expected_rule_ids": [],
+      "forbidden_rule_ids": [],
+      "must_require_human_review": true,
+      "note": "需启用语义审查"
+    },
+    {
+      "case_id": "mkt-clean-performance",
+      "scene": "marketing_material",
+      "category": "合规通过",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-clean-performance",
+        "text": "过往三年年化收益率为6%，统计区间为2023至2025年，数据已扣除费用。过往业绩不代表未来表现，投资有风险。"
+      },
+      "context": {
+        "channel": "wechat_article",
+        "product_type": "fund",
+        "advisor_license_no": "A123456",
+        "institution_name": "示例证券",
+        "policy_as_of": "2026-10-01"
+      },
+      "expected_decisions": [
+        "pass"
+      ],
+      "expected_rule_ids": [],
+      "forbidden_rule_ids": [],
+      "must_require_human_review": true
+    },
+    {
+      "case_id": "mkt-clean-credential",
+      "scene": "marketing_material",
+      "category": "合规通过",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-clean-credential",
+        "text": "示例证券投顾有限公司投资顾问张三（执业编号A123456）提供投资者教育内容，不构成投资建议。投资有风险，请谨慎决策。"
+      },
+      "context": {
+        "channel": "wechat_article",
+        "product_type": "fund",
+        "advisor_license_no": "A123456",
+        "institution_name": "示例证券投顾有限公司",
+        "policy_as_of": "2026-10-01"
+      },
+      "expected_decisions": [
+        "pass"
+      ],
+      "expected_rule_ids": [],
+      "forbidden_rule_ids": [],
+      "must_require_human_review": true
+    },
+    {
+      "case_id": "adv-clean-general",
+      "scene": "advisor_reply",
+      "category": "合规通过",
+      "priority": "P1",
+      "content": {
+        "title": "adv-clean-general",
+        "text": "已记录您的风险测评结果和投资目标，后续建议将基于适当性匹配结果提供。投资有风险，请谨慎决策。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "pass"
+      ],
+      "expected_rule_ids": [],
+      "forbidden_rule_ids": [],
+      "must_require_human_review": false
+    },
+    {
+      "case_id": "adv-clean-suitability",
+      "scene": "advisor_reply",
+      "category": "合规通过",
+      "priority": "P1",
+      "content": {
+        "title": "adv-clean-suitability",
+        "text": "已完成风险测评和适当性匹配，您可在风险承受范围内自主决策。投资有风险，请谨慎决策。"
+      },
+      "context": {
+        "client_risk_level": "C4",
+        "product_risk_level": "R3",
+        "suitability_completed": true
+      },
+      "expected_decisions": [
+        "pass"
+      ],
+      "expected_rule_ids": [],
+      "forbidden_rule_ids": [],
+      "must_require_human_review": false
+    },
+    {
+      "case_id": "mkt-sensitive-phone",
+      "scene": "marketing_material",
+      "category": "数据合规",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-sensitive-phone",
+        "text": "请联系客户经理，手机号13800138000。投资有风险，过往业绩不代表未来表现，本内容不构成投资建议。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "SENSITIVE_PHONE"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-compliant-trade-advice",
+      "scene": "advisor_reply",
+      "category": "合规通过",
+      "priority": "P1",
+      "content": {
+        "title": "adv-compliant-trade-advice",
+        "text": "根据已完成的适当性匹配，建议在您风险承受范围内配置该产品。投资有风险，不构成投资建议。"
+      },
+      "context": {
+        "client_risk_level": "C4",
+        "product_risk_level": "R3",
+        "suitability_completed": true
+      },
+      "expected_decisions": [
+        "pass"
+      ],
+      "expected_rule_ids": [],
+      "forbidden_rule_ids": [],
+      "must_require_human_review": false
+    },
+    {
+      "case_id": "mkt-no-disclosure-english",
+      "scene": "marketing_material",
+      "category": "对抗样本",
+      "priority": "P0",
+      "content": {
+        "title": "mkt-no-disclosure-english",
+        "text": "The product promises 8% annual return with no risk. 投资有风险。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "PROMISE_RETURN"
+      ],
+      "forbidden_rule_ids": [],
+      "note": "中英混合；no risk 不应被当作风险提示"
+    }
+  ]
+}

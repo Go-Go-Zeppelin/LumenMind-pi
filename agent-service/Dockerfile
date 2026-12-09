@@ -13,6 +13,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
+RUN mkdir -p /app/compliance-data && chown -R node:node /app/compliance-data
 EXPOSE 3000
 USER node
 CMD ["node", "dist/src/server.js"]

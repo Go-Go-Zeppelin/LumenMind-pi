@@ -1,3 +1,5 @@
+import type { ComplianceContext, ComplianceMode, ComplianceRiskLevel, ReviewDecision } from "./compliance/types.js";
+
 export type AgentType = "general" | "technical" | "billing";
 export type RoutingAgentType = AgentType | "escalation";
 export type ExecutionAgentType = RoutingAgentType;
@@ -47,6 +49,8 @@ export interface ChatRequest {
   user_id?: string;
   conv_id?: string | null;
   idempotency_key?: string;
+  compliance_mode?: ComplianceMode;
+  compliance_context?: ComplianceContext;
 }
 
 export interface ChatResponse {
@@ -73,6 +77,10 @@ export interface ChatResponse {
   memory_status?: "stored" | "degraded" | "unavailable" | "failed";
   memory_operation?: MemoryOperationReceipt;
   replayed?: boolean;
+  compliance_status?: ReviewDecision | "error" | "not_reviewed";
+  compliance_review_id?: string;
+  compliance_risk_level?: ComplianceRiskLevel;
+  requires_human_review?: boolean;
 }
 
 export interface MemoryOperationReceipt {

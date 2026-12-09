@@ -17,6 +17,7 @@
 ## 操作与评测指南
 
 - [Agent 评测闭环](guides/EVALUATION.md)
+- [金融合规 AI 审查](guides/COMPLIANCE_REVIEW.md)
 - [旧记忆离线迁移与隔离任务维护](guides/MEMORY_MIGRATION.md)
 
 ## 验收记录与证据
@@ -24,6 +25,8 @@
 - Agent 记忆
   - [开发验收记录](acceptance/agent-memory/AGENT_MEMORY_ACCEPTANCE.md)
   - [机器可读验收证据](acceptance/agent-memory/AGENT_MEMORY_ACCEPTANCE.json)
+- 金融合规 AI 审查
+  - [开发验收记录](acceptance/compliance/COMPLIANCE_ACCEPTANCE.md)
 - 最小订单与账单查询（历史业务验收）
   - [实施方验收记录](acceptance/minimal-business/MINIMAL_BUSINESS_ACCEPTANCE.md)
   - [实施方响应与 trace 快照](acceptance/minimal-business/MINIMAL_BUSINESS_ACCEPTANCE.json)

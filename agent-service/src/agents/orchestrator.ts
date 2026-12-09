@@ -27,6 +27,7 @@ import { roleTools } from "../tools/agent-tools.js";
 import { MemoryCoordinator, isPureMemoryRequest, memoryReceiptText, finalizeMemoryReply } from "./memory-coordinator.js";
 import { ModelBudgetError } from "./model-budget.js";
 import { withMemoryTurn } from "./memory-turn.js";
+import type { ComplianceServiceLike } from "../compliance/types.js";
 
 // 编排器接收 IntentDecision 后，不直接用 intent 字符串查 Agent，
 // 而是结合关键词和结构化实体计算三个领域的分数。
@@ -170,6 +171,7 @@ export class LumenMindOrchestrator {
     private readonly infrastructure: InfrastructureClient,
     private readonly skills: SkillManager,
     knowledgeTool: AgentTool,
+    private readonly complianceService?: ComplianceServiceLike,
   ) {
     const embeddingSearch = typeof (infrastructure as unknown as { searchIntentCandidates?: unknown }).searchIntentCandidates === "function"
       ? infrastructure.searchIntentCandidates.bind(infrastructure)
@@ -201,8 +203,71 @@ export class LumenMindOrchestrator {
     return this.lock.run(lockKey, () => withMemoryTurn(
       this.infrastructure, { ...request, message: request.message.trim(), user_id: userId, conv_id: requestedConv },
       this.appConfig.memoryRenewIntervalMs, signal,
-      async (turn) => this.runChat(request.message.trim(), userId, turn.convId, turn.requestId, turn.available, turn.signal, sink),
+      async (turn) => {
+        const result = await this.runChat(request.message.trim(), userId, turn.convId, turn.requestId, turn.available, turn.signal, sink);
+        return this.applyComplianceGuard(request, result, turn.signal);
+      },
     ));
+  }
+
+  /**
+   * 投顾回复实时合规护栏。默认关闭；compliance_mode=enforce 时不通过
+   * 审查的回复会被替换为固定安全话术，且不会把原始违规内容写入会话记忆。
+   */
+  private async applyComplianceGuard(request: ChatRequest, result: ChatResponse, signal: AbortSignal): Promise<ChatResponse> {
+    const mode = request.compliance_mode ?? "off";
+    if (mode === "off") return { ...result, compliance_status: "not_reviewed" };
+    if (!this.complianceService) {
+      if (mode === "monitor") return { ...result, compliance_status: "error", requires_human_review: true };
+      return {
+        ...result,
+        response: "抱歉，合规审查服务暂时不可用，已为您转接人工处理。",
+        compliance_status: "error",
+        requires_human_review: true,
+        escalated: true,
+        output_errors: [...result.output_errors, "compliance_service_unavailable"],
+      };
+    }
+    try {
+      const review = await this.complianceService.review({
+        scene: "advisor_reply",
+        content: { text: result.response },
+        context: {
+          ...(request.compliance_context ?? {}),
+          user_message: request.message,
+          conversation_id: result.conv_id,
+        },
+      }, signal);
+      const reviewed: ChatResponse = {
+        ...result,
+        compliance_status: review.decision,
+        compliance_review_id: review.review_id,
+        compliance_risk_level: review.risk_level,
+        requires_human_review: review.requires_human_review,
+      };
+      if (mode === "monitor" || review.decision === "pass") return reviewed;
+      return {
+        ...reviewed,
+        response: "抱歉，该内容需要进一步合规审核，已为您转接人工处理，请稍候。",
+        escalated: true,
+        routing_reason: `${reviewed.routing_reason}; compliance=${review.decision}`,
+        output_errors: [...reviewed.output_errors, `compliance_${review.decision}`],
+      };
+    } catch (error) {
+      console.error("合规审查失败:", error instanceof Error ? error.message : error);
+      if (mode === "monitor") {
+        return { ...result, compliance_status: "error", requires_human_review: true };
+      }
+      return {
+        ...result,
+        response: "抱歉，合规审查服务暂时不可用，已为您转接人工处理。",
+        compliance_status: "error",
+        requires_human_review: true,
+        escalated: true,
+        routing_reason: `${result.routing_reason}; compliance=error`,
+        output_errors: [...result.output_errors, "compliance_review_failed"],
+      };
+    }
   }
 
   /**
