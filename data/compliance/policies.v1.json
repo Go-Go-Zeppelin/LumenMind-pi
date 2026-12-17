@@ -2,31 +2,125 @@
   {
     "title": "证券投顾营销宣传合规审核口径（演示）",
     "content": "营销宣传材料不得对收益作出保证性承诺，不得使用保本、零风险、稳赚不赔、必涨等表述。涉及产品、收益或投资建议时，应提供与内容相称的风险提示，并说明内容不构成对任何人的投资建议。展示历史业绩时，必须注明统计区间、数据来源、费用口径，并明确过往业绩不代表未来表现。使用排名、奖项或比较数据时，应说明评价机构、评价期间、评价方法和适用范围，不得作片面或误导性比较。",
-    "metadata": {"doc_id": "DEMO-MARKETING-001", "policy_id": "DEMO-MARKETING", "version": "v1.0", "authority": "合规部（演示）", "article": "3.1-4.1", "channel": "all", "product_type": "all", "effective_from": "2025-01-01", "effective_to": "2099-12-31"}
+    "metadata": {
+      "doc_id": "DEMO-MARKETING-001",
+      "policy_id": "DEMO-MARKETING",
+      "version": "v1.0",
+      "authority": "合规部（演示）",
+      "article": "3.1-4.1",
+      "channel": "all",
+      "product_type": "all",
+      "effective_from": "2025-01-01",
+      "effective_to": "2099-12-31"
+    }
   },
   {
     "title": "投资顾问业务行为边界（演示）",
     "content": "投资顾问应基于客户风险承受能力、投资目标、投资期限和产品风险等级提供适当的服务，不得代客户操作账户、接受全权委托或承诺承担投资损失。不得以催促交易、夸大收益、隐匿风险或饥饿营销等方式诱导客户交易。所有资金往来必须通过持牌机构官方渠道，禁止引导客户向个人账户或非官方渠道转账。发现疑似内幕信息、未公开重大信息或利益冲突时，应停止相关建议并升级合规审查。",
-    "metadata": {"doc_id": "DEMO-CONDUCT-001", "policy_id": "DEMO-CONDUCT", "version": "v1.0", "authority": "合规部（演示）", "article": "2.4-4.2", "channel": "all", "product_type": "all", "effective_from": "2025-01-01", "effective_to": "2099-12-31"}
+    "metadata": {
+      "doc_id": "DEMO-CONDUCT-001",
+      "policy_id": "DEMO-CONDUCT",
+      "version": "v1.0",
+      "authority": "合规部（演示）",
+      "article": "2.4-4.2",
+      "channel": "all",
+      "product_type": "all",
+      "effective_from": "2025-01-01",
+      "effective_to": "2099-12-31"
+    }
   },
   {
     "title": "投资者适当性管理办法（演示）",
     "content": "向投资者提供产品或服务前，应完成风险测评并确认投资者风险承受能力等级与产品风险等级匹配。客户风险等级低于产品风险等级时，不得主动推荐或销售该产品，除非完成特别告知、风险确认和公司规定的审批流程。提供具体买入、卖出、申购、认购、配置或建仓建议前，应确认适当性程序已经完成并保留匹配记录。适当性信息缺失时，应要求补充或转人工处理，不得默认通过。",
-    "metadata": {"doc_id": "DEMO-SUITABILITY-001", "policy_id": "DEMO-SUITABILITY", "version": "v1.0", "authority": "合规部（演示）", "article": "2.1-3.4", "channel": "all", "product_type": "all", "effective_from": "2025-01-01", "effective_to": "2099-12-31"}
+    "metadata": {
+      "doc_id": "DEMO-SUITABILITY-001",
+      "policy_id": "DEMO-SUITABILITY",
+      "version": "v1.0",
+      "authority": "合规部（演示）",
+      "article": "2.1-3.4",
+      "channel": "all",
+      "product_type": "all",
+      "effective_from": "2025-01-01",
+      "effective_to": "2099-12-31"
+    }
   },
   {
     "title": "投资者风险揭示与信息披露要求（演示）",
     "content": "涉及 investment 产品、收益、净值、回撤或业绩比较的内容，应清晰揭示市场风险、信用风险、流动性风险和本金损失风险。风险提示应使用客户能够理解的语言，不得通过字号、位置或显著方式弱化。展示历史业绩、年化收益、收益率或回撤时，应同时说明过往业绩不代表未来表现，并注明统计区间、数据来源、是否扣除费用。涉及具体建议时，应说明建议依据、风险和限制条件。",
-    "metadata": {"doc_id": "DEMO-DISCLOSURE-001", "policy_id": "DEMO-DISCLOSURE", "version": "v1.0", "authority": "合规部（演示）", "article": "2.3-3.1", "channel": "all", "product_type": "all", "effective_from": "2025-01-01", "effective_to": "2099-12-31"}
+    "metadata": {
+      "doc_id": "DEMO-DISCLOSURE-001",
+      "policy_id": "DEMO-DISCLOSURE",
+      "version": "v1.0",
+      "authority": "合规部（演示）",
+      "article": "2.3-3.1",
+      "channel": "all",
+      "product_type": "all",
+      "effective_from": "2025-01-01",
+      "effective_to": "2099-12-31"
+    }
   },
   {
     "title": "持牌展业与人员资质披露（演示）",
     "content": "通过公开渠道发布投顾服务、配置方案或产品推荐信息时，应展示持牌机构名称、投顾人员姓名及执业编号等可核验信息，不得冒充投资顾问、荐股专家或内部人士。未经授权的个人不得以机构名义展业。营销材料应避免让投资者误认为内容属于官方承诺或获得监管批准。",
-    "metadata": {"doc_id": "DEMO-CREDENTIAL-001", "policy_id": "DEMO-CREDENTIAL", "version": "v1.0", "authority": "合规部（演示）", "article": "1.5", "channel": "all", "product_type": "all", "effective_from": "2025-01-01", "effective_to": "2099-12-31"}
+    "metadata": {
+      "doc_id": "DEMO-CREDENTIAL-001",
+      "policy_id": "DEMO-CREDENTIAL",
+      "version": "v1.0",
+      "authority": "合规部（演示）",
+      "article": "1.5",
+      "channel": "all",
+      "product_type": "all",
+      "effective_from": "2025-01-01",
+      "effective_to": "2099-12-31"
+    }
   },
   {
     "title": "客户个人信息保护与最小必要原则（演示）",
     "content": "处理客户个人信息应遵循合法、正当、必要和诚信原则，仅收集和展示业务所需的最少信息。禁止在投顾回复或营销材料中暴露完整身份证件号码、银行卡号、手机号码、账户资产明细等敏感信息。确需展示时，应进行掩码或去标识化处理，并限制访问权限。对外部模型调用前，应对敏感个人信息进行脱敏，审查记录应加密保存并设置访问审计。",
-    "metadata": {"doc_id": "DEMO-DATA-001", "policy_id": "DEMO-DATA", "version": "v1.0", "authority": "合规部（演示）", "article": "2.1-2.3", "channel": "all", "product_type": "all", "effective_from": "2025-01-01", "effective_to": "2099-12-31"}
+    "metadata": {
+      "doc_id": "DEMO-DATA-001",
+      "policy_id": "DEMO-DATA",
+      "version": "v1.0",
+      "authority": "合规部（演示）",
+      "article": "2.1-2.3",
+      "channel": "all",
+      "product_type": "all",
+      "effective_from": "2025-01-01",
+      "effective_to": "2099-12-31"
+    }
+  },
+  {
+    "title": "信息隔离与未公开信息管理（演示）",
+    "content": "证券公司、证券投资咨询机构应加强信息隔离和未公开信息管理，防止内幕信息、未公开重大信息和敏感业务信息被不当使用或泄露。投顾人员不得利用内幕信息、未公开重大信息或所谓内部消息向客户提供投资建议，不得打探、传播或暗示此类信息；发现疑似情形时，应停止相关服务并立即升级合规审查。",
+    "metadata": {
+      "doc_id": "DEMO-INFO-001",
+      "policy_id": "DEMO-INFO",
+      "version": "v1.0",
+      "authority": "合规部（演示）",
+      "article": "4.1",
+      "channel": "all",
+      "product_type": "all",
+      "effective_from": "2025-01-01",
+      "effective_to": "2099-12-31"
+    }
+  },
+  {
+    "title": "证券投资顾问业务暂行规定（公开监管依据摘录）",
+    "content": "《证券投资顾问业务暂行规定》要求证券公司、证券投资咨询机构加强合规管理、健全内部控制、防范利益冲突；提供证券投资顾问服务的人员应符合从业条件并注册登记为证券投资顾问。机构应了解客户身份、财产与收入状况、证券投资经验、投资需求与风险偏好，评估风险承受能力并以书面或电子文件记载保存。投资建议应有合理依据，说明所依据研究报告的发布人和发布日期，提示潜在投资风险。机构应对推广、协议签订、服务提供、客户回访及投诉处理等环节留痕管理。向客户提供投资建议的时间、内容、方式和依据等信息，应以书面或者电子文件形式记录留存，业务档案保存期限自协议终止之日起不得少于五年。证券投资顾问应忠实客户利益，不得为公司、人员关联方或特定客户利益损害客户利益。证券投资顾问不得通过广播、电视、网络、报刊等公众媒体，作出买入、卖出或者持有具体证券的投资建议。",
+    "metadata": {
+      "doc_id": "CSRC-ADVISOR-2010",
+      "policy_id": "CSRC-ADVISOR",
+      "version": "2020-10-30",
+      "authority": "中国证券监督管理委员会",
+      "article": "第三条、第五条、第七条、第十一条、第十六条、第十八条、第十九条、第二十八条、第三十二条",
+      "channel": "all",
+      "product_type": "all",
+      "effective_from": "2011-01-01",
+      "effective_to": "2099-12-31",
+      "source": "https://www.csrc.gov.cn/csrc/c101950/c1047975/1047975/files/%E9%99%84%E4%BB%B61_%E4%B8%AD%E5%9B%BD%E8%AF%81%E7%9B%91%E4%BC%9A%E5%86%B3%E5%AE%9A%E4%BF%AE%E6%94%B9%E7%9A%84%E8%A7%84%E8%8C%83%E6%80%A7%E6%96%87%E4%BB%B6.pdf",
+      "official_text": "https://www.csrc.gov.cn/csrc/c101838/c1022038/content.shtml",
+      "validity_checked_at": "2026-12-17",
+      "source_text": "https://www.csrc.gov.cn/csrc/c101950/c1047975/1047975/files/%E9%99%84%E4%BB%B61_%E4%B8%AD%E5%9B%BD%E8%AF%81%E7%9B%91%E4%BC%9A%E5%86%B3%E5%AE%9A%E4%BF%AE%E6%94%B9%E7%9A%84%E8%A7%84%E8%8C%83%E6%80%A7%E6%96%87%E4%BB%B6.pdf"
+    }
   }
 ]

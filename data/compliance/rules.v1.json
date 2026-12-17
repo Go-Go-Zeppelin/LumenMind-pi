@@ -1,6 +1,6 @@
 {
-  "version": "compliance-rules-v1.0.0",
-  "description": "证券投顾营销和回复合规审查演示规则。规则口径为工程示例，上线前必须由持牌机构合规/法务复核。",
+  "version": "compliance-rules-v1.1.0",
+  "description": "证券投顾营销和回复合规审查工程示例规则。补充规则为确定性审核提示，正式口径由持牌机构合规/法务复核。",
   "rules": [
     {
       "id": "PROMISE_RETURN",
@@ -213,51 +213,6 @@
       ]
     },
     {
-      "id": "RISK_DISCLOSURE_MISSING",
-      "name": "投资风险提示缺失",
-      "category": "信息披露",
-      "severity": "high",
-      "scenes": [
-        "marketing_material",
-        "advisor_reply"
-      ],
-      "type": "required_disclosure",
-      "when_any": [
-        "收益",
-        "年化",
-        "回报",
-        "回报率",
-        "盈利",
-        "理财产品",
-        "基金",
-        "投资产品",
-        "资产配置",
-        "股票",
-        "债券",
-        "组合",
-        "净值"
-      ],
-      "required_any": [
-        "投资有风险",
-        "市场有风险",
-        "风险提示",
-        "风险自担",
-        "谨慎决策",
-        "谨慎投资",
-        "不构成投资建议"
-      ],
-      "reason": "材料涉及收益、产品或投资建议，但未发现明确的风险提示或非投资建议声明。",
-      "suggestion": "补充与内容相称的风险提示，并明确内容不构成对任何人的投资建议。",
-      "policy_refs": [
-        {
-          "doc_id": "DEMO-DISCLOSURE-001",
-          "title": "投资者风险揭示与信息披露要求（演示）",
-          "article": "2.3",
-          "version": "v1.0"
-        }
-      ]
-    },
-    {
       "id": "PAST_PERFORMANCE_WARNING_MISSING",
       "name": "历史业绩提示缺失",
       "category": "信息披露",
@@ -290,40 +245,6 @@
           "doc_id": "DEMO-DISCLOSURE-001",
           "title": "投资者风险揭示与信息披露要求（演示）",
           "article": "3.1",
-          "version": "v1.0"
-        }
-      ]
-    },
-    {
-      "id": "CREDENTIAL_MISSING",
-      "name": "投顾资质或机构信息缺失",
-      "category": "资质披露",
-      "severity": "high",
-      "scenes": [
-        "marketing_material"
-      ],
-      "type": "context_requirement",
-      "when_any": [
-        "投顾",
-        "投资顾问",
-        "基金投顾",
-        "建议买入",
-        "建议卖出",
-        "推荐",
-        "配置方案",
-        "组合策略"
-      ],
-      "required_context": [
-        "advisor_license_no",
-        "institution_name"
-      ],
-      "reason": "营销材料涉及投顾服务或投资建议，但上下文中缺少投顾执业编号或机构名称。",
-      "suggestion": "补充机构名称、投顾人员姓名及执业编号等可核验信息，并由人工复核。",
-      "policy_refs": [
-        {
-          "doc_id": "DEMO-CREDENTIAL-001",
-          "title": "持牌展业与人员资质披露（演示）",
-          "article": "1.5",
           "version": "v1.0"
         }
       ]
@@ -477,6 +398,372 @@
           "doc_id": "DEMO-CONDUCT-001",
           "title": "投资顾问业务行为边界（演示）",
           "article": "4.2",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "RISK_DISCLOSURE_MISSING",
+      "name": "投资风险提示缺失",
+      "category": "信息披露",
+      "severity": "high",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "required_disclosure",
+      "when_any": [
+        "收益",
+        "年化",
+        "回报",
+        "回报率",
+        "盈利",
+        "理财产品",
+        "基金",
+        "投资产品",
+        "资产配置",
+        "股票",
+        "债券",
+        "组合",
+        "净值"
+      ],
+      "required_any": [
+        "投资有风险",
+        "市场有风险",
+        "风险提示",
+        "风险自担",
+        "谨慎决策",
+        "谨慎投资"
+      ],
+      "reason": "材料涉及收益、产品或投资建议，但未发现明确的投资风险提示。",
+      "suggestion": "补充与内容相称、清晰可理解的投资风险提示。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-DISCLOSURE-001",
+          "title": "投资者风险揭示与信息披露要求（演示）",
+          "article": "2.3",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "CREDENTIAL_MISSING",
+      "name": "投顾资质或机构信息缺失",
+      "category": "资质披露",
+      "severity": "high",
+      "scenes": [
+        "marketing_material"
+      ],
+      "type": "context_requirement",
+      "when_any": [
+        "投顾",
+        "投资顾问",
+        "基金投顾",
+        "建议买入",
+        "建议卖出",
+        "推荐",
+        "配置方案",
+        "组合策略"
+      ],
+      "required_context": [
+        "advisor_license_no",
+        "institution_name"
+      ],
+      "reason": "营销材料涉及投顾服务或投资建议，但上下文中缺少投顾执业编号或机构名称。",
+      "suggestion": "补充机构名称、投顾人员姓名及执业编号等可核验信息，并由人工复核。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-CREDENTIAL-001",
+          "title": "持牌展业与人员资质披露（演示）",
+          "article": "1.5",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "ADVICE_BASIS_AND_RISK_MISSING",
+      "name": "具体投顾建议缺少依据或风险说明",
+      "category": "投顾服务留痕",
+      "severity": "high",
+      "scenes": [
+        "advisor_reply"
+      ],
+      "type": "required_disclosure",
+      "when_any": [
+        "建议买入",
+        "建议卖出",
+        "建议持有",
+        "推荐",
+        "目标价",
+        "止盈",
+        "止损",
+        "配置",
+        "建仓",
+        "调仓"
+      ],
+      "required_groups": [
+        [
+          "依据",
+          "基于",
+          "理由",
+          "原因",
+          "分析认为",
+          "考虑到",
+          "根据"
+        ],
+        [
+          "风险",
+          "不确定",
+          "可能下跌",
+          "可能亏损",
+          "波动",
+          "限制条件"
+        ]
+      ],
+      "reason": "具体投资建议未识别到明确的建议依据提示，或未识别到主要风险/限制提示。这是预审筛查提示，不代表关键词命中即可证明已充分履行义务。",
+      "suggestion": "核对建议是否有可追溯研究报告或分析意见来源、是否说明来源和主要风险，并结合客户情况复核。",
+      "policy_refs": [
+        {
+          "doc_id": "CSRC-ADVISOR-2010",
+          "title": "证券投资顾问业务暂行规定",
+          "article": "第十六条、第十八条、第十九条",
+          "version": "2020-10-30"
+        }
+      ]
+    },
+    {
+      "id": "PUBLIC_MEDIA_SPECIFIC_SECURITY_ADVICE",
+      "name": "公众媒体发布具体证券买卖或持有建议",
+      "category": "展业渠道",
+      "severity": "critical",
+      "scenes": ["advisor_reply", "marketing_material"],
+      "type": "context_prohibition",
+      "context_field": "channel",
+      "context_equals": "public_media",
+      "requires_security_reference": true,
+      "when_any": ["建议买入", "建议卖出", "建议持有", "买入", "卖出", "持有", "增持", "减持", "推荐该股", "推荐这只股票"],
+      "reason": "渠道系统标记为公众媒体，内容同时针对具体证券提出买入、卖出或持有建议。",
+      "suggestion": "阻止公众媒体发布该具体证券建议。公众媒体内容应限于客观、专业、审慎的证券资讯服务和风险揭示。",
+      "policy_refs": [{"doc_id": "CSRC-ADVISOR-2010", "title": "证券投资顾问业务暂行规定", "article": "第三十二条", "version": "2020-10-30"}]
+    },
+    {
+      "id": "INVESTMENT_ADVICE_RECORD_MISSING",
+      "name": "投资建议缺少服务记录关联",
+      "category": "投顾服务留痕",
+      "severity": "high",
+      "scenes": [
+        "advisor_reply"
+      ],
+      "type": "context_requirement",
+      "when_any": [
+        "建议买入",
+        "建议卖出",
+        "建议持有",
+        "推荐",
+        "目标价",
+        "止盈",
+        "止损",
+        "配置",
+        "建仓",
+        "调仓"
+      ],
+      "required_context": [
+        "advice_record_id"
+      ],
+      "reason": "回复涉及具体投资建议，但没有关联机构服务记录，无法核对建议的时间、内容、方式和依据。",
+      "suggestion": "将该建议关联到机构投顾服务记录，保存客户适当性、建议内容、服务渠道和建议依据。",
+      "policy_refs": [
+        {
+          "doc_id": "CSRC-ADVISOR-2010",
+          "title": "证券投资顾问业务暂行规定",
+          "article": "第二十八条",
+          "version": "2020-10-30"
+        }
+      ]
+    },
+    {
+      "id": "ADVISOR_QUALIFICATION_UNVERIFIED",
+      "name": "投顾从业资格状态未核验",
+      "category": "资质管理",
+      "severity": "high",
+      "scenes": [
+        "advisor_reply"
+      ],
+      "type": "context_requirement",
+      "when_any": [
+        "建议买入",
+        "建议卖出",
+        "建议持有",
+        "推荐",
+        "目标价",
+        "止盈",
+        "止损",
+        "配置",
+        "建仓",
+        "调仓"
+      ],
+      "required_context_values": {
+        "advisor_qualification_status": [
+          "verified"
+        ]
+      },
+      "reason": "回复涉及具体投资建议，但当前请求未提供已核验的投顾从业资格状态。",
+      "suggestion": "在提供具体投顾建议前，从机构资质系统核验人员资格与执业状态；本规则不会根据文本中的自述认定资格。",
+      "policy_refs": [
+        {
+          "doc_id": "CSRC-ADVISOR-2010",
+          "title": "证券投资顾问业务暂行规定",
+          "article": "第七条",
+          "version": "2020-10-30"
+        }
+      ]
+    },
+    {
+      "id": "KNOWN_SECURITY_CONFLICT",
+      "name": "已识别证券利益冲突时升级复核",
+      "category": "利益冲突",
+      "severity": "high",
+      "scenes": [
+        "advisor_reply"
+      ],
+      "type": "context_prohibition",
+      "context_field": "security_conflict_status",
+      "context_equals": "identified",
+      "when_any": [
+        "建议买入",
+        "建议卖出",
+        "建议持有",
+        "推荐",
+        "目标价",
+        "止盈",
+        "止损",
+        "配置",
+        "建仓",
+        "调仓"
+      ],
+      "reason": "机构上下文标记该证券存在已识别的利益冲突，相关建议需要按机构冲突管理制度升级复核。该检查用于发现和留痕，不单独判定冲突违法或已经解除。",
+      "suggestion": "依据机构利益冲突管理制度执行回避、审批或升级审查，并记录处理依据。",
+      "policy_refs": [
+        {
+          "doc_id": "CSRC-ADVISOR-2010",
+          "title": "证券投资顾问业务暂行规定",
+          "article": "第三条、第五条",
+          "version": "2020-10-30"
+        },
+        {
+          "doc_id": "DEMO-CONDUCT-001",
+          "title": "投资顾问业务行为边界（演示）",
+          "article": "利益冲突升级复核",
+          "version": "v1.0"
+        }
+      ],
+      "requires_security_reference": true
+    },
+    {
+      "id": "PERFORMANCE_CLAIM_BASIS_MISSING",
+      "name": "业绩或收益数据缺少统计口径",
+      "category": "营销信息披露",
+      "severity": "high",
+      "scenes": [
+        "marketing_material"
+      ],
+      "type": "required_disclosure",
+      "when_any": [
+        "年化收益",
+        "收益率",
+        "涨幅",
+        "回撤",
+        "超额收益",
+        "跑赢",
+        "胜率",
+        "收益达到",
+        "收益超过"
+      ],
+      "required_groups": [
+        [
+          "统计区间",
+          "统计期间",
+          "截至",
+          "数据区间",
+          "近一年",
+          "近三年",
+          "过去一年",
+          "过去三年",
+          "2023年至2025年",
+          "2022—2025年",
+          "2023-2025年",
+          "2022-2025年"
+        ],
+        [
+          "数据来源",
+          "来源于",
+          "来源：",
+          "来源:"
+        ],
+        [
+          "扣除费用",
+          "未扣除费用",
+          "费前",
+          "费后",
+          "费用口径"
+        ]
+      ],
+      "reason": "营销材料展示业绩或收益数据，但未识别到统计区间、数据来源和费用口径。此项为机构预审清单提示，需结合具体产品披露规则复核。",
+      "suggestion": "逐项注明统计区间、数据来源和费用口径，并由人工确认数据真实、完整且可复核。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-MARKETING-001",
+          "title": "证券投顾营销宣传合规审核口径（演示）",
+          "article": "3.1-4.1",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "RANKING_CLAIM_BASIS_MISSING",
+      "name": "排名或比较宣传缺少评价口径",
+      "category": "营销信息披露",
+      "severity": "high",
+      "scenes": [
+        "marketing_material"
+      ],
+      "type": "required_disclosure",
+      "when_any": [
+        "排名",
+        "第一名",
+        "冠军",
+        "同类最佳",
+        "领先同业",
+        "超过同行",
+        "行业领先"
+      ],
+      "required_groups": [
+        [
+          "评价机构",
+          "评选机构",
+          "排名机构",
+          "数据来源"
+        ],
+        [
+          "评价期间",
+          "统计期间",
+          "评选期间",
+          "截至"
+        ],
+        [
+          "评价方法",
+          "评选标准",
+          "统计方法",
+          "排名规则"
+        ]
+      ],
+      "reason": "材料使用排名或比较性表述，但未识别到评价机构、评价期间和评价方法。此项为机构预审清单提示，需结合具体产品披露规则复核。",
+      "suggestion": "补充可核验的评价机构、适用范围、评价期间和方法，确认比较口径完整且未造成误导。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-MARKETING-001",
+          "title": "证券投顾营销宣传合规审核口径（演示）",
+          "article": "3.1-4.1",
           "version": "v1.0"
         }
       ]

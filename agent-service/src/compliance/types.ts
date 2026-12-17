@@ -13,6 +13,7 @@ export type ComplianceRuleType =
   | "regex"
   | "required_disclosure"
   | "context_requirement"
+  | "context_prohibition"
   | "suitability"
   | "suitability_required";
 
@@ -35,7 +36,13 @@ export interface ComplianceRule {
   patterns?: string[];
   when_any?: string[];
   required_any?: string[];
+  required_all?: string[];
+  required_groups?: string[][];
   required_context?: string[];
+  required_context_values?: Record<string, Array<string | number | boolean>>;
+  requires_security_reference?: boolean;
+  context_field?: string;
+  context_equals?: string | number | boolean;
   reason: string;
   suggestion: string;
   policy_refs?: CompliancePolicyRef[];
@@ -64,11 +71,15 @@ export interface ComplianceFinding {
 
 export interface ComplianceContext {
   channel?: string;
+  security_identifier?: string;
+  advisor_qualification_status?: "verified" | "unverified" | "unknown";
+  security_conflict_status?: "identified" | "clear" | "unknown";
   product_type?: string;
   product_risk_level?: string;
   client_risk_level?: string;
   suitability_completed?: boolean;
   advisor_license_no?: string;
+  advice_record_id?: string;
   institution_name?: string;
   target_audience?: string;
   policy_as_of?: string;

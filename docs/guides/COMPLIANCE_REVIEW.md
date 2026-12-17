@@ -28,7 +28,9 @@
 - 语义审查模型引用制度时只能使用本轮 RAG 返回的 `chunk_id`。
 - 营销材料永远需要人工终审；`pass` 只表示 AI 预审通过。
 - 审查超时、服务不可用或语义审查未完成时，不允许自动放行。
-- 当前 `trace` 仍是进程内排障信息，不用于合规审计；合规记录写入 SQLite。
+- 新增规则覆盖具体投顾建议依据与风险说明、从业资格核验、公众媒体发布具体证券建议、机构已识别的特定证券利益冲突，以及营销材料中的业绩和排名数据口径。制度种子保留监管来源和版本信息，规则命中是预审提示，仍需结合机构制度复核。
+
+投顾建议依据、风险提示、人员登记和服务留痕规则参考中国证监会《证券投资顾问业务暂行规定》，规则关联条款及[证监会公开文本](https://www.csrc.gov.cn/csrc/c101950/c1047975/1047975/files/%E9%99%84%E4%BB%B61_%E4%B8%AD%E5%9B%BD%E8%AF%81%E7%9B%91%E4%BC%9A%E5%86%B3%E5%AE%9A%E4%BF%AE%E6%94%B9%E7%9A%84%E8%A7%84%E8%8C%83%E6%80%A7%E6%96%87%E4%BB%B6.pdf)保存在 `data/compliance/policies.v1.json`。业绩和排名缺少口径的检查是内部预审清单，不直接判断监管违规。
 
 ## 启动
 
@@ -131,10 +133,27 @@ curl -sS http://localhost:3000/compliance/materials/review \
   "compliance_context": {
     "client_risk_level": "C2",
     "product_risk_level": "R4",
-    "suitability_completed": false
+    "suitability_completed": false,
+    "advisor_qualification_status": "verified",
+    "security_identifier": "600000",
+    "security_conflict_status": "clear"
   }
 }
 ```
+
+投顾资格和利益冲突状态应由机构内部人员管理/利益冲突系统在服务端核验后提供。当前示例服务没有认证和身份权限系统，HTTP 请求中的 `compliance_context` 是调用方提供的数据，不能单独作为真实资格或客户评估凭证。生产集成应从受控业务系统填充这些字段，并拒绝由终端用户覆盖。
+
+涉及具体投资建议时，可提供以下内部核验字段：
+
+```json
+{
+  "advisor_qualification_status": "verified",
+  "security_identifier": "600000",
+  "security_conflict_status": "clear"
+}
+```
+
+当利益冲突系统将目标证券标记为 `identified`，且正文也包含对应的 `security_identifier` 时，规则会要求升级复核。该命中用于提示机构执行自身的回避、审批或升级流程，不单独判定冲突违法或已经解除。
 
 `compliance_mode`：
 
@@ -176,7 +195,7 @@ curl -sS -X POST http://localhost:3000/compliance/reviews/cr_xxx/human-decision 
 
 ## 规则配置
 
-规则文件：`data/compliance/rules.v1.json`。
+规则文件：`data/compliance/rules.v1.json`，当前规则集版本为 `compliance-rules-v1.1.0`。新增的建议依据、人员资格和公众媒体渠道规则参考中国证监会《证券投资顾问业务暂行规定》，具体条文和原文链接保存在 `data/compliance/policies.v1.json`。业绩和排名关键词属于机构预审清单示例，不应直接表述为普遍适用的监管条文。
 
 支持规则类型：
 
@@ -184,8 +203,11 @@ curl -sS -X POST http://localhost:3000/compliance/reviews/cr_xxx/human-decision 
 - `regex`：身份证、银行卡、手机号等模式。
 - `required_disclosure`：出现触发词但缺少必要披露时命中。
 - `context_requirement`：涉及投顾服务但缺少机构/执业编号等上下文字段。
+- `context_prohibition`：机构核验到特定状态时阻止相关行为。
 - `suitability`：客户风险等级低于产品风险等级。
 - `suitability_required`：涉及具体建议但适当性程序未完成。
+
+公众媒体渠道应在 `context.channel` 传入 `public_media`，并提供机构核验的 `security_identifier`。当正文针对该证券提出买入、卖出、持有、增持或减持等建议时，规则会按 critical 拦截。该规则对应《证券投资顾问业务暂行规定》第三十二条。只讨论宏观经济、行业或市场情况的公众媒体内容不会由这条规则单独拦截。
 
 示例：
 

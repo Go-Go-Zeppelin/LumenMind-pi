@@ -159,7 +159,8 @@ curl -fsS 'http://localhost:8000/trace/tool/替换为request_id'
 - `POST /compliance/materials/review`：营销材料预审，返回违规点、原文证据、制度依据、风险等级和修改建议。
 - `/chat` 的 `compliance_mode=monitor|enforce`：投顾回复实时审查；`enforce` 下未通过审查的回复会在返回和写入会话记忆前替换为安全话术。
 - 规则引擎 + 合规制度 RAG + LLM 语义审查 + 风险聚合四层协作；制度引用限制在本轮检索返回的 `chunk_id`。
-- 审查记录持久化到 SQLite，支持人工复核；当前进程内 `trace` 只用于排障，不是合规审计。
+- 审查记录持久化到 SQLite，并支持人工复核。
+- 增补具体投顾建议的依据与风险提示、人员资格核验、公众媒体具体证券建议拦截、已识别利益冲突升级复核，以及营销业绩和排名口径检查。
 - 规则、制度、种子评测标签都是演示口径，上线前必须由合规/法务复核。
 
 详细 API、规则格式、评测方法和安全边界见 [金融合规 AI 审查](docs/guides/COMPLIANCE_REVIEW.md)。

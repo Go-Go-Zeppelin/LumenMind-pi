@@ -49,8 +49,11 @@ function findTerm(text: string, term: string, searchable = buildSearchable(text)
   return { evidence: text.slice(start, end), start, end };
 }
 
-function findFirstTerm(text: string, terms: readonly string[]): { evidence: string; start: number; end: number } | undefined {
-  const searchable = buildSearchable(text);
+function findFirstTerm(
+  text: string,
+  terms: readonly string[],
+  searchable = buildSearchable(text),
+): { evidence: string; start: number; end: number } | undefined {
   for (const term of terms) {
     const found = findTerm(text, term, searchable);
     if (found) return found;
@@ -87,6 +90,10 @@ function contextHasValue(context: ComplianceContext, field: string): boolean {
   if (typeof value === "boolean") return value;
   if (typeof value === "string") return value.trim().length > 0;
   return value !== undefined && value !== null;
+}
+
+function contextScopeApplies(rule: ComplianceRule, context: ComplianceContext): boolean {
+  return !rule.context_field || context[rule.context_field] === rule.context_equals;
 }
 
 function riskNumeric(value: string | undefined): number | undefined {
@@ -153,6 +160,12 @@ export class ComplianceRuleEngine {
     return [...this.rulesById.keys()];
   }
 
+  prohibitedTerms(): string[] {
+    return this.ruleSet.rules
+      .filter((rule) => rule.enabled !== false && rule.type === "prohibited_phrase")
+      .flatMap((rule) => rule.terms ?? []);
+  }
+
   evaluate(request: ComplianceReviewRequest): ComplianceFinding[] {
     const text = request.content.text ?? "";
     const context = request.context ?? {};
@@ -188,15 +201,43 @@ export class ComplianceRuleEngine {
 
       if (rule.type === "required_disclosure") {
         const trigger = findFirstTerm(text, rule.when_any ?? []);
-        if (!trigger || hasAnyTerm(text, rule.required_any ?? [])) continue;
-        findings.push(findingFromRule(rule, trigger.evidence, rule.reason, rule.suggestion, trigger.start, trigger.end));
+        if (!trigger) continue;
+        const missing: string[] = [];
+        if (rule.required_any?.length && !hasAnyTerm(text, rule.required_any)) missing.push(rule.required_any.join("/"));
+        for (const term of rule.required_all ?? []) {
+          if (!hasAnyTerm(text, [term])) missing.push(term);
+        }
+        for (const group of rule.required_groups ?? []) {
+          if (!hasAnyTerm(text, group)) missing.push(group.join("/"));
+        }
+        if (!missing.length) continue;
+        findings.push(findingFromRule(
+          rule,
+          trigger.evidence,
+          `${rule.reason} 缺少: ${missing.join("、")}。`,
+          rule.suggestion,
+          trigger.start,
+          trigger.end,
+        ));
         continue;
       }
 
       if (rule.type === "context_requirement") {
-        const trigger = findFirstTerm(text, rule.when_any ?? []);
+        if (!contextScopeApplies(rule, context)) continue;
+        const trigger = rule.when_any?.length
+          ? findFirstTerm(text, rule.when_any, searchable)
+          : text.length ? { evidence: text.slice(0, 1), start: 0, end: 1 } : undefined;
         if (!trigger) continue;
+        if (rule.requires_security_reference) {
+          const namedSecurity = contextText(context, "security_identifier");
+          if (!namedSecurity || !findTerm(text, namedSecurity, searchable)) continue;
+        }
+        const requiredValues = rule.required_context_values ?? {};
+        const requiredValueFields = Object.keys(requiredValues);
         const missing = (rule.required_context ?? []).filter((field) => !contextHasValue(context, field));
+        for (const field of requiredValueFields) {
+          if (!requiredValues[field]?.includes(context[field] as string | number | boolean)) missing.push(field);
+        }
         if (missing.length === 0) continue;
         findings.push(findingFromRule(
           rule,
@@ -206,6 +247,18 @@ export class ComplianceRuleEngine {
           trigger.start,
           trigger.end,
         ));
+        continue;
+      }
+
+      if (rule.type === "context_prohibition") {
+        if (!contextScopeApplies(rule, context)) continue;
+        const found = findFirstTerm(text, rule.when_any ?? [], searchable);
+        if (!found) continue;
+        if (rule.requires_security_reference) {
+          const namedSecurity = contextText(context, "security_identifier");
+          if (!namedSecurity || !findTerm(text, namedSecurity, searchable)) continue;
+        }
+        findings.push(findingFromRule(rule, found.evidence, rule.reason, rule.suggestion, found.start, found.end));
         continue;
       }
 

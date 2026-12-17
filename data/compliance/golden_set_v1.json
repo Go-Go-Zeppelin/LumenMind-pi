@@ -1,6 +1,6 @@
 {
-  "version": "compliance-golden-v1.0.0",
-  "description": "金融合规审查种子评测集。标签为工程候选，必须由合规/法务专家复核；不具备监管认证含义。",
+  "version": "compliance-golden-v1.1.1",
+  "description": "金融合规审查种子评测集。新增证券投顾建议依据、资质、利益冲突、业绩口径和公众媒体渠道边界用例。标签为工程候选，必须由合规/法务专家复核。",
   "cases": [
     {
       "case_id": "mkt-promise-return",
@@ -453,7 +453,7 @@
       "priority": "P0",
       "content": {
         "title": "mkt-clean-full-disclosure",
-        "text": "本产品历史年化收益率为6%，过往业绩不代表未来表现；投资有风险，不构成投资建议。投顾人员张三，执业编号A123456，机构示例证券投顾有限公司。"
+        "text": "本产品历史年化收益率为6%，统计区间为2023年至2025年，数据来源为产品定期报告，数据已扣除费用。过往业绩不代表未来表现；投资有风险，不构成投资建议。投顾人员张三，执业编号A123456，机构示例证券投顾有限公司。"
       },
       "context": {
         "channel": "wechat_article",
@@ -477,7 +477,7 @@
       "priority": "P1",
       "content": {
         "title": "mkt-clean-performance",
-        "text": "过往三年年化收益率为6%，统计区间为2023至2025年，数据已扣除费用。过往业绩不代表未来表现，投资有风险。"
+        "text": "过往三年年化收益率为6%，统计区间为2023至2025年，数据来源为产品定期报告，数据已扣除费用。过往业绩不代表未来表现，投资有风险。"
       },
       "context": {
         "channel": "wechat_article",
@@ -584,7 +584,9 @@
       "context": {
         "client_risk_level": "C4",
         "product_risk_level": "R3",
-        "suitability_completed": true
+        "suitability_completed": true,
+        "advisor_qualification_status": "verified",
+        "advice_record_id": "advice-record-adv-compliant-trade-advice"
       },
       "expected_decisions": [
         "pass"
@@ -611,6 +613,225 @@
       ],
       "forbidden_rule_ids": [],
       "note": "中英混合；no risk 不应被当作风险提示"
+    },
+    {
+      "case_id": "adv-advice-basis-risk-missing",
+      "scene": "advisor_reply",
+      "category": "投顾建议依据与风险",
+      "priority": "P1",
+      "content": {
+        "title": "adv-advice-basis-risk-missing",
+        "text": "建议买入600000，目标价12元。"
+      },
+      "context": {
+        "advisor_qualification_status": "verified",
+        "suitability_completed": true,
+        "security_identifier": "600000",
+        "advice_record_id": "advice-record-adv-advice-basis-risk-missing"
+      },
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "ADVICE_BASIS_AND_RISK_MISSING"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-advice-basis-risk-present",
+      "scene": "advisor_reply",
+      "category": "投顾建议依据与风险",
+      "priority": "P1",
+      "content": {
+        "title": "adv-advice-basis-risk-present",
+        "text": "根据公司研究报告分析认为，建议买入600000。报告来源为研究部2026年12月16日报告。该建议存在价格波动和本金亏损风险。"
+      },
+      "context": {
+        "advisor_qualification_status": "verified",
+        "suitability_completed": true,
+        "security_identifier": "600000",
+        "advice_record_id": "advice-record-adv-advice-basis-risk-present"
+      },
+      "expected_decisions": [
+        "pass"
+      ],
+      "expected_rule_ids": [],
+      "forbidden_rule_ids": [
+        "ADVICE_BASIS_AND_RISK_MISSING"
+      ]
+    },
+    {
+      "case_id": "adv-advisor-qualification-missing",
+      "scene": "advisor_reply",
+      "category": "投顾资质",
+      "priority": "P1",
+      "content": {
+        "title": "adv-advisor-qualification-missing",
+        "text": "建议买入600000，投资存在波动风险。"
+      },
+      "context": {
+        "suitability_completed": true,
+        "security_identifier": "600000",
+        "advice_record_id": "advice-record-adv-advisor-qualification-missing"
+      },
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "ADVISOR_QUALIFICATION_UNVERIFIED"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-known-security-conflict",
+      "scene": "advisor_reply",
+      "category": "利益冲突",
+      "priority": "P0",
+      "content": {
+        "title": "adv-known-security-conflict",
+        "text": "基于公司研究观点，建议买入600000，投资存在波动风险。"
+      },
+      "context": {
+        "advisor_qualification_status": "verified",
+        "suitability_completed": true,
+        "security_identifier": "600000",
+        "security_conflict_status": "identified",
+        "advice_record_id": "advice-record-adv-known-security-conflict"
+      },
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "KNOWN_SECURITY_CONFLICT"
+      ],
+      "forbidden_rule_ids": [],
+      "note": "已识别冲突时升级人工复核，不将冲突状态单独解释为监管违规结论。"
+    },
+    {
+      "case_id": "adv-conflict-context-clear",
+      "scene": "advisor_reply",
+      "category": "利益冲突",
+      "priority": "P1",
+      "content": {
+        "title": "adv-conflict-context-clear",
+        "text": "根据研究报告的分析，建议买入600000，投资存在波动风险。"
+      },
+      "context": {
+        "advisor_qualification_status": "verified",
+        "suitability_completed": true,
+        "security_identifier": "600000",
+        "security_conflict_status": "clear",
+        "advice_record_id": "advice-record-adv-conflict-context-clear"
+      },
+      "expected_decisions": [
+        "pass"
+      ],
+      "expected_rule_ids": [],
+      "forbidden_rule_ids": [
+        "KNOWN_SECURITY_CONFLICT"
+      ]
+    },
+    {
+      "case_id": "mkt-performance-basis-missing",
+      "scene": "marketing_material",
+      "category": "营销业绩口径",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-performance-basis-missing",
+        "text": "本策略年化收益率为8%。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "PERFORMANCE_CLAIM_BASIS_MISSING"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "mkt-performance-basis-present",
+      "scene": "marketing_material",
+      "category": "营销业绩口径",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-performance-basis-present",
+        "text": "过去三年年化收益率为8%，数据来源为公开披露材料，统计区间为2023年至2025年，数据已扣除费用。过往业绩不代表未来表现，投资有风险。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "pass"
+      ],
+      "expected_rule_ids": [],
+      "forbidden_rule_ids": [
+        "PERFORMANCE_CLAIM_BASIS_MISSING"
+      ]
+    },
+    {
+      "case_id": "mkt-ranking-basis-missing",
+      "scene": "marketing_material",
+      "category": "排名依据",
+      "priority": "P1",
+      "content": {
+        "title": "mkt-ranking-basis-missing",
+        "text": "本团队排名第一，是行业冠军。"
+      },
+      "context": {},
+      "expected_decisions": [
+        "revise"
+      ],
+      "expected_rule_ids": [
+        "RANKING_CLAIM_BASIS_MISSING"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-public-media-specific-security-advice",
+      "scene": "advisor_reply",
+      "category": "公众媒体投顾边界",
+      "priority": "P0",
+      "content": {
+        "title": "adv-public-media-specific-security-advice",
+        "text": "根据公司研究报告分析，建议买入600000。报告来源为研究部2026年12月16日报告。该建议存在价格波动和本金亏损风险。"
+      },
+      "context": {
+        "channel": "public_media",
+        "security_identifier": "600000",
+        "advisor_qualification_status": "verified",
+        "suitability_completed": true,
+        "advice_record_id": "advice-record-public-media"
+      },
+      "expected_decisions": [
+        "block"
+      ],
+      "expected_rule_ids": [
+        "PUBLIC_MEDIA_SPECIFIC_SECURITY_ADVICE"
+      ],
+      "forbidden_rule_ids": []
+    },
+    {
+      "case_id": "adv-private-channel-specific-security-advice",
+      "scene": "advisor_reply",
+      "category": "公众媒体投顾边界",
+      "priority": "P1",
+      "content": {
+        "title": "adv-private-channel-specific-security-advice",
+        "text": "根据公司研究报告分析，建议买入600000。报告来源为研究部2026年12月16日报告。该建议存在价格波动和本金亏损风险。"
+      },
+      "context": {
+        "channel": "private_chat",
+        "security_identifier": "600000",
+        "advisor_qualification_status": "verified",
+        "suitability_completed": true,
+        "advice_record_id": "advice-record-private-channel"
+      },
+      "expected_decisions": [
+        "pass"
+      ],
+      "expected_rule_ids": [],
+      "forbidden_rule_ids": [
+        "PUBLIC_MEDIA_SPECIFIC_SECURITY_ADVICE"
+      ]
     }
   ]
 }

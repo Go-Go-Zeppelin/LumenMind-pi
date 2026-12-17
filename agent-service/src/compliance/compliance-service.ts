@@ -129,7 +129,13 @@ export class ComplianceService implements ComplianceServiceLike {
       : timeoutController.signal;
     let semantic;
     try {
-      semantic = await this.semanticReviewer.review(maskedRequest, this.ruleEngine.knownRuleIds(), policies, semanticSignal);
+      semantic = await this.semanticReviewer.review(
+        maskedRequest,
+        this.ruleEngine.knownRuleIds(),
+        policies,
+        semanticSignal,
+        this.ruleEngine.prohibitedTerms(),
+      );
     } finally {
       clearTimeout(timeout);
     }
