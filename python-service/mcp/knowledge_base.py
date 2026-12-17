@@ -42,8 +42,12 @@ class KnowledgeBase:
         chroma_port: int = 8000,
         chroma_path: str = "./data/chroma",
         retrieval_mode: str | None = None,
+        collection_name: str | None = None,
+        load_default_docs: bool = True,
+        description: str = "LumenMind RAG 知识库",
     ):
         self.retrieval_mode = retrieval_mode or os.getenv("KNOWLEDGE_RETRIEVAL_MODE", "hybrid")
+        self.collection_name = collection_name or self.COLLECTION_NAME
         if self.retrieval_mode not in {"dense", "sparse", "hybrid"}:
             raise ValueError("KNOWLEDGE_RETRIEVAL_MODE must be dense, sparse or hybrid")
         self._index_lock = threading.RLock()
@@ -71,22 +75,24 @@ class KnowledgeBase:
         # 使用服务端时不传 embedding_function，让服务端处理
         # 本地模式时也不传，使用 ChromaDB 默认的（会触发模型下载）
         self._collection = self._client.get_or_create_collection(
-            name=self.COLLECTION_NAME,
-            metadata={"description": "LumenMind RAG 知识库"},
+            name=self.collection_name,
+            metadata={"description": description},
         )
 
         # 启动时幂等同步默认文档。默认文档 ID 固定，upsert 不会重复积累，
         # 同时不会删除用户通过接口导入的其他文档。
-        self._load_default_docs()
+        if load_default_docs:
+            self._load_default_docs()
 
     # ── 文档管理 ──────────────────────────────────────────────────────────────
 
-    def add_documents(self, documents: List[Dict[str, str]], *, upsert: bool = True) -> int:
+    def add_documents(self, documents: List[Dict[str, Any]], *, upsert: bool = True) -> int:
         """
         批量导入文档到知识库。
 
-        documents 格式: [{"title": "...", "content": "..."}, ...]
-        长文档会自动切片（每片 500 字）。
+        documents 格式: [{"title": "...", "content": "...", "metadata": {...}}, ...]
+        长文档会自动切片（每片 500 字）。metadata 仅保留 ChromaDB 可见的
+        标量字段，供合规制度按渠道、产品类型和生效日期过滤。
 
         默认使用 upsert，保证重复导入幂等，并在同一稳定 ID 的内容变化时
         同步更新文档和 Embedding。需要显式保留旧的 add 行为时传入 upsert=False。
@@ -94,15 +100,20 @@ class KnowledgeBase:
         ids, docs, metas = [], [], []
 
         for doc in documents:
-            title   = doc.get("title", "")
-            content = doc.get("content", "")
+            title   = str(doc.get("title", ""))
+            content = str(doc.get("content", ""))
             chunks  = self._chunk_text(content, chunk_size=500)
+            extra_metadata = doc.get("metadata") if isinstance(doc.get("metadata"), dict) else {}
+            scalar_metadata = {
+                str(key): value for key, value in extra_metadata.items()
+                if isinstance(value, (str, int, float, bool)) and value != ""
+            }
 
             for i, chunk in enumerate(chunks):
                 doc_id = hashlib.md5(f"{title}_{i}_{chunk[:50]}".encode()).hexdigest()
                 ids.append(doc_id)
                 docs.append(chunk)
-                metas.append({"title": title, "chunk_index": i, "total_chunks": len(chunks)})
+                metas.append({**scalar_metadata, "title": title, "chunk_index": i, "total_chunks": len(chunks)})
 
         if ids:
             # 稳定 ID + upsert 让重复导入幂等，同时让同 ID 内容更新时 Embedding 同步更新。
@@ -117,7 +128,7 @@ class KnowledgeBase:
 
         return len(ids)
 
-    async def add_documents_async(self, documents: List[Dict[str, str]]) -> int:
+    async def add_documents_async(self, documents: List[Dict[str, Any]]) -> int:
         """异步导入文档；ChromaDB 客户端为同步实现，因此放入线程池执行。"""
         return await asyncio.to_thread(self.add_documents, documents)
 
@@ -150,12 +161,14 @@ class KnowledgeBase:
                 results["metadatas"][0],
                 results["distances"][0],
             ):
+                metadata = {key: value for key, value in (meta or {}).items() if key not in {"title", "chunk_index", "total_chunks"}}
                 items.append({
                     "id":       doc_id,
                     "title":    meta.get("title", ""),
                     "content":  doc,
                     "score":    round(1.0 - dist, 4),  # ChromaDB 返回距离，转为相似度
                     "chunk":    meta.get("chunk_index", 0),
+                    "metadata": metadata,
                 })
 
         if mode == "dense":
@@ -171,8 +184,11 @@ class KnowledgeBase:
                 for offset in range(0, self._collection.count(), 1000):
                     page = self._collection.get(limit=1000, offset=offset, include=["documents", "metadatas"])
                     for doc_id, content, meta in zip(page["ids"], page["documents"], page["metadatas"]):
+                        metadata = {key: value for key, value in (meta or {}).items()
+                                    if key not in {"title", "chunk_index", "total_chunks"}}
                         items.append({"id": doc_id, "title": (meta or {}).get("title", ""),
-                                      "content": content or "", "chunk": (meta or {}).get("chunk_index", 0)})
+                                      "content": content or "", "chunk": (meta or {}).get("chunk_index", 0),
+                                      "metadata": metadata})
                 self._lexical_snapshot = LexicalIndex(items)
                 self._lexical_updated = time.monotonic()
             return self._lexical_snapshot
@@ -180,6 +196,49 @@ class KnowledgeBase:
     async def search_async(self, query: str, top_k: int = 5) -> List[Dict[str, Any]]:
         """异步检索；ChromaDB 客户端为同步实现，因此放入线程池执行。"""
         return await asyncio.to_thread(self.search, query, top_k)
+
+    def search_compliance(
+        self, query: str, top_k: int = 5, *, channel: Optional[str] = None,
+        product_type: Optional[str] = None, policy_as_of: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """合规制度检索：先召回，再按制度 metadata 做保守过滤。
+
+        没有缺失字段的制度视为通用制度，不会被误过滤；如果制度明确标注了
+        渠道/产品类型且与请求不一致，则排除。生效日期使用 ISO 字符串比较。
+        """
+        if not query.strip() or top_k <= 0:
+            return []
+        candidates = self.search(query, max(top_k * 4, 20))
+        filtered: List[Dict[str, Any]] = []
+        for item in candidates:
+            metadata = item.get("metadata") if isinstance(item.get("metadata"), dict) else {}
+            item_channel = str(metadata.get("channel", "")).strip()
+            item_product = str(metadata.get("product_type", "")).strip()
+            if channel and item_channel and item_channel not in {channel, "all", "*"}:
+                continue
+            if product_type and item_product and item_product not in {product_type, "all", "*"}:
+                continue
+            if policy_as_of:
+                effective_from = str(metadata.get("effective_from", "")).strip()
+                effective_to = str(metadata.get("effective_to", "")).strip()
+                if effective_from and effective_from > policy_as_of:
+                    continue
+                if effective_to and effective_to < policy_as_of:
+                    continue
+            filtered.append(item)
+            if len(filtered) >= top_k:
+                break
+        return filtered
+
+    async def search_compliance_async(
+        self, query: str, top_k: int = 5, *, channel: Optional[str] = None,
+        product_type: Optional[str] = None, policy_as_of: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """异步执行合规制度检索。"""
+        return await asyncio.to_thread(
+            self.search_compliance, query, top_k, channel=channel,
+            product_type=product_type, policy_as_of=policy_as_of,
+        )
 
     @property
     def doc_count(self) -> int:

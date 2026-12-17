@@ -13,7 +13,7 @@ const emptyMemory: MemoryContext = {
   summary: "",
 };
 
-function createHarness(overrides: Partial<typeof config> = {}) {
+function createHarness(overrides: Partial<typeof config> = {}, compliance?: unknown) {
   const infrastructure = {
     getMemoryContext: vi.fn().mockResolvedValue(emptyMemory),
     commitTurn: vi.fn().mockResolvedValue(undefined),
@@ -25,6 +25,7 @@ function createHarness(overrides: Partial<typeof config> = {}) {
     infrastructure as never,
     skills as never,
     tool,
+    compliance as never,
   );
   const agents = (orchestrator as unknown as { agents: Record<AgentType, { run: ReturnType<typeof vi.fn> }> }).agents;
   for (const type of ["general", "technical", "billing"] as AgentType[]) {
@@ -194,6 +195,39 @@ describe("LumenMind 结构化编排", () => {
     expect(result.routing_reason).toContain("monitor_fallback=[technical]");
     expect(agents.technical.run).not.toHaveBeenCalled();
     expect(agents.general.run).toHaveBeenCalledOnce();
+  });
+
+  it("enforce 模式在返回和写记忆前拦截不合规回复", async () => {
+    const compliance = {
+      review: vi.fn().mockResolvedValue({
+        review_id: "cr_enforce",
+        decision: "block",
+        risk_level: "critical",
+        requires_human_review: true,
+      }),
+    };
+    const { infrastructure, orchestrator } = createHarness({}, compliance);
+    const result = await orchestrator.chat({
+      message: "这个产品保本吗？",
+      user_id: "compliance-user",
+      conv_id: "compliance-conv",
+      compliance_mode: "enforce",
+      compliance_context: { client_risk_level: "C2", product_risk_level: "R4" },
+    });
+
+    expect(compliance.review).toHaveBeenCalledOnce();
+    expect(result.compliance_status).toBe("block");
+    expect(result.compliance_review_id).toBe("cr_enforce");
+    expect(result.requires_human_review).toBe(true);
+    expect(result.escalated).toBe(true);
+    expect(result.response).toContain("合规审核");
+    expect(infrastructure.commitTurn).toHaveBeenCalledWith(
+      "compliance-user",
+      "compliance-conv",
+      "这个产品保本吗？",
+      expect.stringContaining("合规审核"),
+    );
+    expect(infrastructure.commitTurn.mock.calls[0]?.[3]).not.toContain("general-ok");
   });
 
   it("按 PI_TOOL_TRACE_MAX 保留最近请求轨迹", async () => {

@@ -10,6 +10,7 @@
  */
 import { randomUUID } from "node:crypto";
 import type { IntentEmbeddingCandidate, KnowledgeSearchResponse, MemoryContext, MemoryOperationReceipt } from "../types.js";
+import type { CompliancePolicySearchResponse } from "../compliance/types.js";
 
 export interface BusinessOrder {
   order_id: string;
@@ -272,6 +273,19 @@ export class InfrastructureClient {
     return this.request<KnowledgeSearchResponse>("/knowledge/search", {
       method: "POST",
       body: JSON.stringify({ query, top_k: topK }),
+    }, signal);
+  }
+
+  /** 合规制度知识库检索；policy metadata 过滤在 Python/Chroma 层完成。 */
+  async searchCompliancePolicies(
+    query: string,
+    topK: number,
+    filters: { channel?: string; product_type?: string; policy_as_of?: string } = {},
+    signal?: AbortSignal,
+  ): Promise<CompliancePolicySearchResponse> {
+    return this.request<CompliancePolicySearchResponse>("/compliance/policy/search", {
+      method: "POST",
+      body: JSON.stringify({ query, top_k: topK, ...filters }),
     }, signal);
   }
 

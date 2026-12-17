@@ -131,6 +131,10 @@ curl -fsS 'http://localhost:8000/trace/tool/替换为request_id'
 | Pi `:3000` | `GET /trace/tool/{request_id}` | 查询单次请求的工具调用轨迹 |
 | Pi `:3000` | `GET /trace/tools?limit=20` | 查询最近请求的工具调用轨迹 |
 | Pi `:3000` | `GET /skills` / `POST /skills/reload` | Skills 状态与热加载 |
+| Pi `:3000` | `POST /compliance/review` / `/compliance/materials/review` | 合规审查；营销材料与投顾回复共用审查内核 |
+| Pi `:3000` | `GET /compliance/reviews` / `/compliance/reviews/{id}` | 持久化合规审查记录 |
+| Pi `:3000` | `POST /compliance/reviews/{id}/human-decision` | 人工复核结论 |
+| Pi `:3000` | `GET /compliance/console` | 开发用合规审查台 |
 | Pi `:3000` | `POST /mcp` | 无状态 Streamable HTTP MCP |
 | Python `:8000` | `POST /chat` | 兼容代理到 Pi |
 | Python `:8000` | `GET /business/orders` / `/business/orders/{order_id}` | 当前演示用户的订单列表/详情 |
@@ -141,16 +145,31 @@ curl -fsS 'http://localhost:8000/trace/tool/替换为request_id'
 | Python `:8000` | `GET /memory/status` / `cleanup` | 无正文队列统计及索引清理进度 |
 | Python `:8000` | `POST /knowledge/search` | Pi/MCP 共用的 HTTP 检索接口 |
 | Python `:8000` | `/knowledge/add`、`/upload`、`/stats` | 知识库管理 |
+| Python `:8000` | `/compliance/policy/search`、`/add`、`/upload`、`/stats` | 合规制度知识库管理与 metadata 过滤检索 |
 | Python `:8000` | `POST /eval/run` | 规则、Trace、会话目标、重复运行与离线发布检查 |
+| Python `:8000` | `POST /eval/compliance` | 金融合规 HTTP 黑盒评测 |
 | Python `:8000` | `GET /monitor` / `GET /metrics` | 监控摘要与 Prometheus |
 
 `knowledge_search` 是业务 Agent 共享的只读工具；是否调用由 Agent 根据问题和上下文决定，路由层不会预先检索或把结果拼进 prompt。`knowledge_used` 只有在 Pi Agent 实际调用 `knowledge_search` 且返回非降级结果时才为 `true`。
+
+### 金融合规 AI 审查
+
+项目新增独立合规审查层，而不是把客服 Agent 的 Prompt 改成“金融合规”：
+
+- `POST /compliance/materials/review`：营销材料预审，返回违规点、原文证据、制度依据、风险等级和修改建议。
+- `/chat` 的 `compliance_mode=monitor|enforce`：投顾回复实时审查；`enforce` 下未通过审查的回复会在返回和写入会话记忆前替换为安全话术。
+- 规则引擎 + 合规制度 RAG + LLM 语义审查 + 风险聚合四层协作；制度引用限制在本轮检索返回的 `chunk_id`。
+- 审查记录持久化到 SQLite，并支持人工复核。
+- 增补具体投顾建议的依据与风险提示、人员资格核验、公众媒体具体证券建议拦截、已识别利益冲突升级复核，以及营销业绩和排名口径检查。
+- 规则、制度、种子评测标签都是演示口径，上线前必须由合规/法务复核。
+
+详细 API、规则格式、评测方法和安全边界见 [金融合规 AI 审查](docs/guides/COMPLIANCE_REVIEW.md)。
 
 `POST /intent` 默认只执行确定性规则和实体提取，不调用 Python 记忆、业务 Agent 或知识库；传入 `use_llm: true` 才会在低置信度时允许 IntentRouter 调用模型。
 
 意图识别采用规则 → Embedding 候选召回 → LLM 最终判断的混合链路：明确规则（置信度 >= 0.9）直接返回；规则未命中或低置信度时，Pi 通过 Python/ChromaDB 的 `/intent/embedding` 召回候选意图，再交给 LLM 判断。Embedding 索引可通过 `PI_EMBEDDING_INTENT`、`PI_EMBEDDING_INTENT_TOP_K` 和 `PI_EMBEDDING_INTENT_THRESHOLD` 配置；LLM 不可用时，仅当候选超过阈值才作为安全兜底。
 
-每次 Pi `/chat` 响应都会返回 `request_id` 与 `tools_used`。可使用该 ID 查询最近的请求 trace；trace 默认仅保存在 Pi 进程内，最多保留 200 条，可通过 `PI_TOOL_TRACE_MAX` 调整，重启后清空。它用于排查和审计，不是持久化、可重放执行记录。专业 Agent 失败后发生的工具调用会在 trace 中保留，并标记 `fallback_used`。
+每次 Pi `/chat` 响应都会返回 `request_id` 与 `tools_used`。可使用该 ID 查询最近的请求 trace；trace 默认仅保存在 Pi 进程内，最多保留 200 条，可通过 `PI_TOOL_TRACE_MAX` 调整，重启后清空。它用于排查，不是持久化合规审计记录。专业 Agent 失败后发生的工具调用会在 trace 中保留，并标记 `fallback_used`。
 
 Agent 池默认每类 1 个实例，可通过 `PI_GENERAL_REPLICAS`、`PI_TECHNICAL_REPLICAS`、`PI_BILLING_REPLICAS` 扩容。同类实例按成功率、延迟和 `monitor_penalty` 计算 `routing_score`，选择当前最优实例；同类实例全部达到 `PI_MONITOR_FALLBACK_PENALTY`（默认 `0.5`）时，本次请求从该专业类型回退到 General；`PI_TOOL_TRACE_MAX` 控制 trace 保留数量。
 

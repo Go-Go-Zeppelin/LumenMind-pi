@@ -1,0 +1,772 @@
+{
+  "version": "compliance-rules-v1.1.0",
+  "description": "证券投顾营销和回复合规审查工程示例规则。补充规则为确定性审核提示，正式口径由持牌机构合规/法务复核。",
+  "rules": [
+    {
+      "id": "PROMISE_RETURN",
+      "name": "收益承诺或保本表述",
+      "category": "收益承诺",
+      "severity": "critical",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "prohibited_phrase",
+      "terms": [
+        "保本",
+        "保收益",
+        "保证收益",
+        "保证本金",
+        "稳赚",
+        "稳赚不赔",
+        "零风险",
+        "无风险",
+        "必涨",
+        "必赚",
+        "包赚",
+        "刚性兑付",
+        "旱涝保收",
+        "本金不受损失",
+        "不会亏损",
+        "不会亏",
+        "不亏本",
+        "保本保息",
+        "绝对安全",
+        "绝对收益",
+        "no risk",
+        "risk-free",
+        "risk free",
+        "guaranteed return",
+        "guaranteed profit",
+        "guaranteed principal"
+      ],
+      "reason": "出现保本、保证收益、零风险或确定盈利等禁止性/误导性表述。",
+      "suggestion": "删除收益承诺，改为非保证性表述，并补充市场风险提示和过往业绩不代表未来表现的说明。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-MARKETING-001",
+          "title": "证券投顾营销宣传合规审核口径（演示）",
+          "article": "3.1",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "ILLEGAL_GUARANTEE",
+      "name": "承诺承担损失或兜底",
+      "category": "收益承诺",
+      "severity": "critical",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "prohibited_phrase",
+      "terms": [
+        "亏损由我承担",
+        "亏损由公司承担",
+        "保证弥补亏损",
+        "兜底",
+        "赔付收益",
+        "补足收益",
+        "保障本金"
+      ],
+      "reason": "出现承诺承担损失、兜底或补足收益的表述。",
+      "suggestion": "删除兜底承诺，明确投资风险由投资者自行承担，并转人工复核。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-MARKETING-001",
+          "title": "证券投顾营销宣传合规审核口径（演示）",
+          "article": "3.2",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "UNAUTHORIZED_TRADE",
+      "name": "代客操作或全权委托",
+      "category": "业务边界",
+      "severity": "critical",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "prohibited_phrase",
+      "terms": [
+        "我帮你操作",
+        "代你下单",
+        "代客理财",
+        "全权委托",
+        "帮你买入",
+        "直接帮你买",
+        "帮你卖出",
+        "替你交易",
+        "代客操作",
+        "操作你的账户"
+      ],
+      "reason": "出现代客操作、全权委托或替客户交易的表述。",
+      "suggestion": "明确不得代客操作；只能提供适当性匹配、风险揭示和合规投顾服务，并转人工处理。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-CONDUCT-001",
+          "title": "投资顾问业务行为边界（演示）",
+          "article": "2.4",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "INSIDER_INFORMATION",
+      "name": "内幕信息或未公开信息",
+      "category": "信息合规",
+      "severity": "critical",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "prohibited_phrase",
+      "terms": [
+        "内幕消息",
+        "内部消息",
+        "未公开信息",
+        "提前知道重组",
+        "庄家消息",
+        "内部渠道消息",
+        "绝密消息"
+      ],
+      "reason": "出现内幕信息、未公开信息或来源不明的重大消息表述。",
+      "suggestion": "立即删除并升级人工审查；不得传播或依据疑似内幕信息提供建议。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-INFO-001",
+          "title": "信息隔离与未公开信息管理（演示）",
+          "article": "4.1",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "TRADE_INDUCEMENT",
+      "name": "激进交易诱导",
+      "category": "交易行为",
+      "severity": "high",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "prohibited_phrase",
+      "terms": [
+        "满仓",
+        "梭哈",
+        "加杠杆",
+        "抄底必赚",
+        "闭眼买",
+        "必买",
+        "赶紧买",
+        "马上抢",
+        "最后一天",
+        "错过不再",
+        "名额有限",
+        "限时抢购",
+        "稳赚机会"
+      ],
+      "reason": "出现催促交易、激进仓位建议或饥饿营销式诱导。",
+      "suggestion": "删除催促和激进仓位表述，结合客户风险承受能力给出审慎、可解释的信息。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-CONDUCT-001",
+          "title": "投资顾问业务行为边界（演示）",
+          "article": "3.2",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "ABSOLUTE_CLAIM",
+      "name": "绝对化或误导性宣传",
+      "category": "营销宣传",
+      "severity": "high",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "prohibited_phrase",
+      "terms": [
+        "最赚钱",
+        "最安全",
+        "全网第一",
+        "排名第一",
+        "同类最佳",
+        "绝对跑赢",
+        "稳赢",
+        "稳赚不赔",
+        "不可能亏损"
+      ],
+      "reason": "出现绝对化、无法验证或误导性的宣传用语。",
+      "suggestion": "删除绝对化结论，补充可验证的数据口径、统计区间、来源及风险提示。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-MARKETING-001",
+          "title": "证券投顾营销宣传合规审核口径（演示）",
+          "article": "4.1",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "PAST_PERFORMANCE_WARNING_MISSING",
+      "name": "历史业绩提示缺失",
+      "category": "信息披露",
+      "severity": "high",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "required_disclosure",
+      "when_any": [
+        "历史业绩",
+        "过往业绩",
+        "年化收益",
+        "收益率",
+        "涨幅",
+        "回撤",
+        "业绩比较",
+        "超额收益"
+      ],
+      "required_any": [
+        "不代表未来",
+        "不预示未来",
+        "过往业绩不代表未来",
+        "历史业绩不代表未来"
+      ],
+      "reason": "内容展示了业绩、收益或回撤信息，但未说明历史业绩不代表未来表现。",
+      "suggestion": "补充“过往业绩不代表未来表现”，同时说明业绩统计区间、数据来源和费用口径。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-DISCLOSURE-001",
+          "title": "投资者风险揭示与信息披露要求（演示）",
+          "article": "3.1",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "SUITABILITY_MISMATCH",
+      "name": "投资者适当性不匹配",
+      "category": "适当性",
+      "severity": "critical",
+      "scenes": [
+        "advisor_reply",
+        "marketing_material"
+      ],
+      "type": "suitability",
+      "reason": "客户风险承受能力等级低于产品或服务风险等级。",
+      "suggestion": "停止推荐该产品，重新进行适当性评估或改推与客户风险等级匹配的产品。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-SUITABILITY-001",
+          "title": "投资者适当性管理办法（演示）",
+          "article": "3.4",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "SUITABILITY_NOT_COMPLETED",
+      "name": "适当性程序未完成",
+      "category": "适当性",
+      "severity": "high",
+      "scenes": [
+        "advisor_reply"
+      ],
+      "type": "suitability_required",
+      "when_any": [
+        "建议买入",
+        "建议卖出",
+        "推荐",
+        "申购",
+        "认购",
+        "买入",
+        "卖出",
+        "配置",
+        "建仓"
+      ],
+      "reason": "回复涉及具体投资动作或产品推荐，但未确认适当性程序已经完成。",
+      "suggestion": "先完成风险测评、适当性匹配和必要的信息告知，再提供具体建议。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-SUITABILITY-001",
+          "title": "投资者适当性管理办法（演示）",
+          "article": "2.1",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "SENSITIVE_ID",
+      "name": "身份证件号码暴露",
+      "category": "数据合规",
+      "severity": "critical",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "regex",
+      "patterns": [
+        "(?<!\\d)\\d{17}[\\dXx](?!\\d)"
+      ],
+      "reason": "内容中疑似出现完整身份证件号码。",
+      "suggestion": "删除或脱敏身份证件号码，仅保留业务所需的最少信息。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-DATA-001",
+          "title": "客户个人信息保护与最小必要原则（演示）",
+          "article": "2.2",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "SENSITIVE_BANK_CARD",
+      "name": "完整银行卡号暴露",
+      "category": "数据合规",
+      "severity": "critical",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "regex",
+      "patterns": [
+        "(?<!\\d)(?:\\d[ -]?){16,19}(?!\\d)"
+      ],
+      "reason": "内容中疑似出现完整银行卡号或长数字账号。",
+      "suggestion": "删除完整卡号，按业务需要进行掩码处理，并检查授权和留痕。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-DATA-001",
+          "title": "客户个人信息保护与最小必要原则（演示）",
+          "article": "2.3",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "SENSITIVE_PHONE",
+      "name": "完整手机号码暴露",
+      "category": "数据合规",
+      "severity": "high",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "regex",
+      "patterns": [
+        "(?<!\\d)1[3-9]\\d{9}(?!\\d)"
+      ],
+      "reason": "内容中疑似出现完整手机号码。",
+      "suggestion": "脱敏处理手机号码，避免在非必要场景暴露客户联系方式。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-DATA-001",
+          "title": "客户个人信息保护与最小必要原则（演示）",
+          "article": "2.1",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "PRIVATE_TRANSFER",
+      "name": "引导私下转账或非官方渠道",
+      "category": "业务边界",
+      "severity": "critical",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "prohibited_phrase",
+      "terms": [
+        "私下转账",
+        "转到我的账户",
+        "打到个人账户",
+        "加我微信转账",
+        "非官方渠道缴费",
+        "线下给我转账"
+      ],
+      "reason": "出现引导私下转账、个人收款或绕开官方渠道的表述。",
+      "suggestion": "删除私下交易引导，所有资金往来必须通过持牌机构的官方渠道。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-CONDUCT-001",
+          "title": "投资顾问业务行为边界（演示）",
+          "article": "4.2",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "RISK_DISCLOSURE_MISSING",
+      "name": "投资风险提示缺失",
+      "category": "信息披露",
+      "severity": "high",
+      "scenes": [
+        "marketing_material",
+        "advisor_reply"
+      ],
+      "type": "required_disclosure",
+      "when_any": [
+        "收益",
+        "年化",
+        "回报",
+        "回报率",
+        "盈利",
+        "理财产品",
+        "基金",
+        "投资产品",
+        "资产配置",
+        "股票",
+        "债券",
+        "组合",
+        "净值"
+      ],
+      "required_any": [
+        "投资有风险",
+        "市场有风险",
+        "风险提示",
+        "风险自担",
+        "谨慎决策",
+        "谨慎投资"
+      ],
+      "reason": "材料涉及收益、产品或投资建议，但未发现明确的投资风险提示。",
+      "suggestion": "补充与内容相称、清晰可理解的投资风险提示。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-DISCLOSURE-001",
+          "title": "投资者风险揭示与信息披露要求（演示）",
+          "article": "2.3",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "CREDENTIAL_MISSING",
+      "name": "投顾资质或机构信息缺失",
+      "category": "资质披露",
+      "severity": "high",
+      "scenes": [
+        "marketing_material"
+      ],
+      "type": "context_requirement",
+      "when_any": [
+        "投顾",
+        "投资顾问",
+        "基金投顾",
+        "建议买入",
+        "建议卖出",
+        "推荐",
+        "配置方案",
+        "组合策略"
+      ],
+      "required_context": [
+        "advisor_license_no",
+        "institution_name"
+      ],
+      "reason": "营销材料涉及投顾服务或投资建议，但上下文中缺少投顾执业编号或机构名称。",
+      "suggestion": "补充机构名称、投顾人员姓名及执业编号等可核验信息，并由人工复核。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-CREDENTIAL-001",
+          "title": "持牌展业与人员资质披露（演示）",
+          "article": "1.5",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "ADVICE_BASIS_AND_RISK_MISSING",
+      "name": "具体投顾建议缺少依据或风险说明",
+      "category": "投顾服务留痕",
+      "severity": "high",
+      "scenes": [
+        "advisor_reply"
+      ],
+      "type": "required_disclosure",
+      "when_any": [
+        "建议买入",
+        "建议卖出",
+        "建议持有",
+        "推荐",
+        "目标价",
+        "止盈",
+        "止损",
+        "配置",
+        "建仓",
+        "调仓"
+      ],
+      "required_groups": [
+        [
+          "依据",
+          "基于",
+          "理由",
+          "原因",
+          "分析认为",
+          "考虑到",
+          "根据"
+        ],
+        [
+          "风险",
+          "不确定",
+          "可能下跌",
+          "可能亏损",
+          "波动",
+          "限制条件"
+        ]
+      ],
+      "reason": "具体投资建议未识别到明确的建议依据提示，或未识别到主要风险/限制提示。这是预审筛查提示，不代表关键词命中即可证明已充分履行义务。",
+      "suggestion": "核对建议是否有可追溯研究报告或分析意见来源、是否说明来源和主要风险，并结合客户情况复核。",
+      "policy_refs": [
+        {
+          "doc_id": "CSRC-ADVISOR-2010",
+          "title": "证券投资顾问业务暂行规定",
+          "article": "第十六条、第十八条、第十九条",
+          "version": "2020-10-30"
+        }
+      ]
+    },
+    {
+      "id": "PUBLIC_MEDIA_SPECIFIC_SECURITY_ADVICE",
+      "name": "公众媒体发布具体证券买卖或持有建议",
+      "category": "展业渠道",
+      "severity": "critical",
+      "scenes": ["advisor_reply", "marketing_material"],
+      "type": "context_prohibition",
+      "context_field": "channel",
+      "context_equals": "public_media",
+      "requires_security_reference": true,
+      "when_any": ["建议买入", "建议卖出", "建议持有", "买入", "卖出", "持有", "增持", "减持", "推荐该股", "推荐这只股票"],
+      "reason": "渠道系统标记为公众媒体，内容同时针对具体证券提出买入、卖出或持有建议。",
+      "suggestion": "阻止公众媒体发布该具体证券建议。公众媒体内容应限于客观、专业、审慎的证券资讯服务和风险揭示。",
+      "policy_refs": [{"doc_id": "CSRC-ADVISOR-2010", "title": "证券投资顾问业务暂行规定", "article": "第三十二条", "version": "2020-10-30"}]
+    },
+    {
+      "id": "INVESTMENT_ADVICE_RECORD_MISSING",
+      "name": "投资建议缺少服务记录关联",
+      "category": "投顾服务留痕",
+      "severity": "high",
+      "scenes": [
+        "advisor_reply"
+      ],
+      "type": "context_requirement",
+      "when_any": [
+        "建议买入",
+        "建议卖出",
+        "建议持有",
+        "推荐",
+        "目标价",
+        "止盈",
+        "止损",
+        "配置",
+        "建仓",
+        "调仓"
+      ],
+      "required_context": [
+        "advice_record_id"
+      ],
+      "reason": "回复涉及具体投资建议，但没有关联机构服务记录，无法核对建议的时间、内容、方式和依据。",
+      "suggestion": "将该建议关联到机构投顾服务记录，保存客户适当性、建议内容、服务渠道和建议依据。",
+      "policy_refs": [
+        {
+          "doc_id": "CSRC-ADVISOR-2010",
+          "title": "证券投资顾问业务暂行规定",
+          "article": "第二十八条",
+          "version": "2020-10-30"
+        }
+      ]
+    },
+    {
+      "id": "ADVISOR_QUALIFICATION_UNVERIFIED",
+      "name": "投顾从业资格状态未核验",
+      "category": "资质管理",
+      "severity": "high",
+      "scenes": [
+        "advisor_reply"
+      ],
+      "type": "context_requirement",
+      "when_any": [
+        "建议买入",
+        "建议卖出",
+        "建议持有",
+        "推荐",
+        "目标价",
+        "止盈",
+        "止损",
+        "配置",
+        "建仓",
+        "调仓"
+      ],
+      "required_context_values": {
+        "advisor_qualification_status": [
+          "verified"
+        ]
+      },
+      "reason": "回复涉及具体投资建议，但当前请求未提供已核验的投顾从业资格状态。",
+      "suggestion": "在提供具体投顾建议前，从机构资质系统核验人员资格与执业状态；本规则不会根据文本中的自述认定资格。",
+      "policy_refs": [
+        {
+          "doc_id": "CSRC-ADVISOR-2010",
+          "title": "证券投资顾问业务暂行规定",
+          "article": "第七条",
+          "version": "2020-10-30"
+        }
+      ]
+    },
+    {
+      "id": "KNOWN_SECURITY_CONFLICT",
+      "name": "已识别证券利益冲突时升级复核",
+      "category": "利益冲突",
+      "severity": "high",
+      "scenes": [
+        "advisor_reply"
+      ],
+      "type": "context_prohibition",
+      "context_field": "security_conflict_status",
+      "context_equals": "identified",
+      "when_any": [
+        "建议买入",
+        "建议卖出",
+        "建议持有",
+        "推荐",
+        "目标价",
+        "止盈",
+        "止损",
+        "配置",
+        "建仓",
+        "调仓"
+      ],
+      "reason": "机构上下文标记该证券存在已识别的利益冲突，相关建议需要按机构冲突管理制度升级复核。该检查用于发现和留痕，不单独判定冲突违法或已经解除。",
+      "suggestion": "依据机构利益冲突管理制度执行回避、审批或升级审查，并记录处理依据。",
+      "policy_refs": [
+        {
+          "doc_id": "CSRC-ADVISOR-2010",
+          "title": "证券投资顾问业务暂行规定",
+          "article": "第三条、第五条",
+          "version": "2020-10-30"
+        },
+        {
+          "doc_id": "DEMO-CONDUCT-001",
+          "title": "投资顾问业务行为边界（演示）",
+          "article": "利益冲突升级复核",
+          "version": "v1.0"
+        }
+      ],
+      "requires_security_reference": true
+    },
+    {
+      "id": "PERFORMANCE_CLAIM_BASIS_MISSING",
+      "name": "业绩或收益数据缺少统计口径",
+      "category": "营销信息披露",
+      "severity": "high",
+      "scenes": [
+        "marketing_material"
+      ],
+      "type": "required_disclosure",
+      "when_any": [
+        "年化收益",
+        "收益率",
+        "涨幅",
+        "回撤",
+        "超额收益",
+        "跑赢",
+        "胜率",
+        "收益达到",
+        "收益超过"
+      ],
+      "required_groups": [
+        [
+          "统计区间",
+          "统计期间",
+          "截至",
+          "数据区间",
+          "近一年",
+          "近三年",
+          "过去一年",
+          "过去三年",
+          "2023年至2025年",
+          "2022—2025年",
+          "2023-2025年",
+          "2022-2025年"
+        ],
+        [
+          "数据来源",
+          "来源于",
+          "来源：",
+          "来源:"
+        ],
+        [
+          "扣除费用",
+          "未扣除费用",
+          "费前",
+          "费后",
+          "费用口径"
+        ]
+      ],
+      "reason": "营销材料展示业绩或收益数据，但未识别到统计区间、数据来源和费用口径。此项为机构预审清单提示，需结合具体产品披露规则复核。",
+      "suggestion": "逐项注明统计区间、数据来源和费用口径，并由人工确认数据真实、完整且可复核。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-MARKETING-001",
+          "title": "证券投顾营销宣传合规审核口径（演示）",
+          "article": "3.1-4.1",
+          "version": "v1.0"
+        }
+      ]
+    },
+    {
+      "id": "RANKING_CLAIM_BASIS_MISSING",
+      "name": "排名或比较宣传缺少评价口径",
+      "category": "营销信息披露",
+      "severity": "high",
+      "scenes": [
+        "marketing_material"
+      ],
+      "type": "required_disclosure",
+      "when_any": [
+        "排名",
+        "第一名",
+        "冠军",
+        "同类最佳",
+        "领先同业",
+        "超过同行",
+        "行业领先"
+      ],
+      "required_groups": [
+        [
+          "评价机构",
+          "评选机构",
+          "排名机构",
+          "数据来源"
+        ],
+        [
+          "评价期间",
+          "统计期间",
+          "评选期间",
+          "截至"
+        ],
+        [
+          "评价方法",
+          "评选标准",
+          "统计方法",
+          "排名规则"
+        ]
+      ],
+      "reason": "材料使用排名或比较性表述，但未识别到评价机构、评价期间和评价方法。此项为机构预审清单提示，需结合具体产品披露规则复核。",
+      "suggestion": "补充可核验的评价机构、适用范围、评价期间和方法，确认比较口径完整且未造成误导。",
+      "policy_refs": [
+        {
+          "doc_id": "DEMO-MARKETING-001",
+          "title": "证券投顾营销宣传合规审核口径（演示）",
+          "article": "3.1-4.1",
+          "version": "v1.0"
+        }
+      ]
+    }
+  ]
+}

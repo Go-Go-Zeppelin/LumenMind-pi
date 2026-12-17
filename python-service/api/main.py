@@ -15,7 +15,7 @@ import sqlite3
 import sys
 import uuid
 from contextlib import asynccontextmanager, suppress
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 _ROOT = str(pathlib.Path(__file__).parent.parent.resolve())
 if _ROOT not in sys.path:
@@ -29,6 +29,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 from pydantic import BaseModel, Field
 from evaluation.contracts import EvalRunInput
+from evaluation.compliance_eval import ComplianceEvalInput
 from business.api import router as business_router
 from business.store import database_path, initialize as initialize_business
 from memory.config import MemorySettings
@@ -46,6 +47,7 @@ logger = logging.getLogger(__name__)
 
 _memory = None
 _knowledge = None
+_compliance_knowledge = None
 _intent_index = None
 _tool_manager = None
 _evaluator = None
@@ -53,6 +55,7 @@ _evaluator = None
 MEMORY_TURNS = Counter("lumenmind_memory_turns_total", "写入 Python 记忆层的对话轮数")
 KNOWLEDGE_SEARCHES = Counter("lumenmind_knowledge_searches_total", "知识库检索次数")
 EVALUATIONS = Counter("lumenmind_evaluations_total", "Pi Agent 评测运行次数")
+COMPLIANCE_POLICY_SEARCHES = Counter("lumenmind_compliance_policy_searches_total", "合规制度检索次数")
 
 
 def _llm_config() -> Dict[str, Any]:
@@ -80,13 +83,29 @@ def _memory_config() -> MemorySettings:
 
 def _initialize_optional_services(cfg: Dict[str, Any], chroma_host: str, chroma_port: int, chroma_path: str) -> None:
     """Knowledge and embeddings are independent of SQLite memory availability."""
-    global _knowledge, _intent_index, _tool_manager, _evaluator
+    global _knowledge, _compliance_knowledge, _intent_index, _tool_manager, _evaluator
     try:
         from mcp.knowledge_base import KnowledgeBase
         _knowledge = KnowledgeBase(chroma_host=chroma_host, chroma_port=chroma_port, chroma_path=chroma_path)
     except Exception:
         _knowledge = None
         logger.exception("Knowledge service unavailable")
+    try:
+        from mcp.knowledge_base import KnowledgeBase
+        _compliance_knowledge = KnowledgeBase(
+            chroma_host=chroma_host, chroma_port=chroma_port, chroma_path=chroma_path,
+            collection_name="compliance_policy", load_default_docs=False,
+            description="LumenMind 合规制度与审核口径知识库",
+        )
+        seed_path = pathlib.Path(_project_path("COMPLIANCE_POLICY_SEED_PATH", "data/compliance/policies.v1.json"))
+        if seed_path.exists():
+            seed_documents = json.loads(seed_path.read_text(encoding="utf-8"))
+            if isinstance(seed_documents, list):
+                _compliance_knowledge.add_documents(seed_documents)
+                logger.info("已同步 %s 条合规制度演示文档", len(seed_documents))
+    except Exception:
+        _compliance_knowledge = None
+        logger.exception("Compliance policy knowledge service unavailable")
     try:
         from mcp.intent_index import IntentEmbeddingIndex
         _intent_index = IntentEmbeddingIndex(chroma_host=chroma_host, chroma_port=chroma_port, chroma_path=chroma_path)
@@ -215,6 +234,8 @@ class ChatInput(BaseModel):
     message: str
     user_id: str = "anonymous"
     conv_id: Optional[str] = None
+    compliance_mode: Optional[Literal["off", "monitor", "enforce"]] = None
+    compliance_context: Optional[Dict[str, Any]] = None
 
 
 class MemoryContextInput(BaseModel):
@@ -296,6 +317,22 @@ class BatchDocInput(BaseModel):
     documents: List[DocInput]
 
 
+class CompliancePolicySearchInput(BaseModel):
+    query: str = Field(min_length=1)
+    top_k: int = Field(default=8, ge=1, le=20)
+    channel: Optional[str] = None
+    product_type: Optional[str] = None
+    policy_as_of: Optional[str] = None
+
+
+class CompliancePolicyDocInput(DocInput):
+    metadata: Dict[str, Any] = Field(default_factory=dict)
+
+
+class ComplianceBatchDocInput(BaseModel):
+    documents: List[CompliancePolicyDocInput]
+
+
 async def _proxy(method: str, path: str, payload: Optional[Dict[str, Any]] = None) -> Any:
     try:
         async with httpx.AsyncClient(timeout=120.0) as client:
@@ -318,6 +355,9 @@ async def health():
         "service": "python-infrastructure",
         "memory": "ready",
         "knowledge_chunks": await _knowledge.doc_count_async(),
+        "compliance_policy_chunks": (
+            await _compliance_knowledge.doc_count_async() if _compliance_knowledge is not None else None
+        ),
         "agent_runtime": "external-pi",
     }
 
@@ -325,7 +365,32 @@ async def health():
 # 兼容旧调用方：FastAPI 的 /chat 继续存在，但不再运行 Python Agent。
 @app.post("/chat")
 async def chat_proxy(body: ChatInput):
-    return await _proxy("POST", "/chat", body.model_dump())
+    return await _proxy("POST", "/chat", body.model_dump(exclude_none=True))
+
+
+@app.post("/compliance/review")
+async def compliance_review_proxy(body: Dict[str, Any]):
+    return await _proxy("POST", "/compliance/review", body)
+
+
+@app.post("/compliance/materials/review")
+async def compliance_material_review_proxy(body: Dict[str, Any]):
+    return await _proxy("POST", "/compliance/materials/review", body)
+
+
+@app.get("/compliance/reviews")
+async def compliance_reviews_proxy(limit: int = 20):
+    return await _proxy("GET", f"/compliance/reviews?limit={max(1, min(100, limit))}")
+
+
+@app.get("/compliance/reviews/{review_id}")
+async def compliance_review_detail_proxy(review_id: str):
+    return await _proxy("GET", f"/compliance/reviews/{review_id}")
+
+
+@app.post("/compliance/reviews/{review_id}/human-decision")
+async def compliance_human_decision_proxy(review_id: str, body: Dict[str, Any]):
+    return await _proxy("POST", f"/compliance/reviews/{review_id}/human-decision", body)
 
 
 @app.get("/skills")
@@ -591,6 +656,87 @@ async def knowledge_stats():
     return {"total_chunks": await _knowledge.doc_count_async()}
 
 
+@app.post("/compliance/policy/search")
+async def search_compliance_policy(body: CompliancePolicySearchInput):
+    if _compliance_knowledge is None:
+        raise HTTPException(503, "合规制度知识库未就绪")
+    COMPLIANCE_POLICY_SEARCHES.inc()
+    results = await _compliance_knowledge.search_compliance_async(
+        body.query, body.top_k, channel=body.channel,
+        product_type=body.product_type, policy_as_of=body.policy_as_of,
+    )
+    return {
+        "query": body.query,
+        "results": results,
+        "reranked": False,
+        "cached": False,
+        "policy_filters": {
+            "channel": body.channel,
+            "product_type": body.product_type,
+            "policy_as_of": body.policy_as_of,
+        },
+    }
+
+
+@app.post("/compliance/policy/add")
+async def add_compliance_policy(body: ComplianceBatchDocInput):
+    if _compliance_knowledge is None:
+        raise HTTPException(503, "合规制度知识库未就绪")
+    count = await _compliance_knowledge.add_documents_async([item.model_dump() for item in body.documents])
+    return {
+        "message": f"成功写入 {count} 个合规制度片段（重复文档会更新）",
+        "added_chunks": count,
+        "total_chunks": await _compliance_knowledge.doc_count_async(),
+    }
+
+
+@app.post("/compliance/policy/upload")
+async def upload_compliance_policy(file: UploadFile = File(...)):
+    if _compliance_knowledge is None:
+        raise HTTPException(503, "合规制度知识库未就绪")
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(413, "文件大小超过 10MB 限制")
+    text = content.decode("utf-8", errors="ignore")
+    filename = file.filename or "unknown"
+    if filename.lower().endswith(".json"):
+        try:
+            documents = json.loads(text)
+        except json.JSONDecodeError as error:
+            raise HTTPException(400, f"JSON 解析失败: {error}") from error
+        if not isinstance(documents, list):
+            raise HTTPException(400, "JSON 文件必须是 [{title, content, metadata}, ...] 数组")
+    else:
+        documents = [{
+            "title": filename.rsplit(".", 1)[0],
+            "content": text,
+            "metadata": {"doc_id": filename, "version": "uploaded", "channel": "all", "product_type": "all"},
+        }]
+    count = await _compliance_knowledge.add_documents_async(documents)
+    return {
+        "message": f"文件 {filename} 写入成功（重复文档会更新）",
+        "added_chunks": count,
+        "total_chunks": await _compliance_knowledge.doc_count_async(),
+    }
+
+
+@app.get("/compliance/policy/stats")
+async def compliance_policy_stats():
+    if _compliance_knowledge is None:
+        raise HTTPException(503, "合规制度知识库未就绪")
+    return {"total_chunks": await _compliance_knowledge.doc_count_async()}
+
+
+@app.post("/eval/compliance")
+async def run_compliance_eval_endpoint(body: ComplianceEvalInput):
+    from evaluation.compliance_eval import run_compliance_eval
+
+    report = await run_compliance_eval(
+        body.cases, agent_url=_agent_url(), dataset_version=body.dataset_version,
+    )
+    return report
+
+
 @app.post("/eval/run")
 async def run_eval(body: Optional[EvalRunInput] = None):
     if _evaluator is None:
@@ -635,6 +781,7 @@ async def monitor_summary():
     except Exception as error:
         agent_health = {"status": "unavailable", "error": str(error)}
     knowledge_chunks = await _knowledge.doc_count_async() if _knowledge else 0
+    compliance_policy_chunks = await _compliance_knowledge.doc_count_async() if _compliance_knowledge else 0
     return {
         "pi_agent": agent_health,
         "python_infrastructure": {
@@ -642,6 +789,7 @@ async def monitor_summary():
             "knowledge_searches": KNOWLEDGE_SEARCHES._value.get(),
             "evaluations": EVALUATIONS._value.get(),
             "knowledge_chunks": knowledge_chunks,
+            "compliance_policy_chunks": compliance_policy_chunks,
         },
         "tool_stats": _tool_manager.get_stats() if _tool_manager else {},
     }
